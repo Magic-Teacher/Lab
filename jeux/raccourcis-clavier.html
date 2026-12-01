@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Les raccourcis clavier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Space+Mono&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+  --bg:#0B0918; --card:#15122B; --card2:#1D1940; --ink:#F1ECFF; --soft:#C9C1EC;
+  --acc:#B08CFF; --good:#6FEA9E; --bad:#FF7A85;
+  --font:'Andika',Verdana,serif;
+  --magic:'Uncial Antiqua',Georgia,serif;
+  --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:19px;line-height:1.5;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:8px}
+.floor{position:fixed;left:50%;top:20vh;width:980px;height:980px;margin-left:-490px;border-radius:50%;border:1px solid rgba(176,140,255,.12);pointer-events:none}
+.wrap{position:relative;max-width:1020px;margin:0 auto;padding:24px 20px 60px}
+
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:20px}
+.pill{font:inherit;font-weight:700;font-size:.95rem;color:var(--ink);background:transparent;border:1.5px solid rgba(241,236,255,.35);border-radius:999px;padding:8px 18px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.pill:hover{border-color:var(--ink)}
+.bar .spacer{margin-right:auto}
+.seg{display:inline-flex;border:1.5px solid rgba(241,236,255,.35);border-radius:999px;overflow:hidden}
+.seg button{font:inherit;font-size:.9rem;font-weight:700;background:transparent;color:var(--soft);border:0;padding:8px 14px;min-height:42px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+h1{font-family:var(--magic);font-weight:400;font-size:clamp(34px,6vw,54px);line-height:1.1;margin:8px 0 6px;text-align:center;text-shadow:0 0 20px rgba(79,227,232,.4),0 0 40px rgba(176,140,255,.3)}
+.lead{text-align:center;color:var(--soft);margin:0 0 26px;font-size:1.1rem}
+h2{font-family:var(--magic);font-weight:400;font-size:30px;line-height:1.15;margin:0 0 12px;color:var(--acc)}
+
+/* keycaps: letters stay at regular weight so they read clearly */
+.kc{display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;height:2.1em;padding:0 .45em;margin:0 .08em;border-radius:.38em;background:#F1ECFF;color:#15122B;font-family:var(--font);font-weight:400;line-height:1;box-shadow:0 .17em 0 #9C93C9,0 .3em .6em rgba(0,0,0,.45);vertical-align:middle;white-space:nowrap}
+.plus{display:inline-block;margin:0 .25em;color:var(--soft);font-weight:700;vertical-align:middle}
+.combo{white-space:nowrap}
+.combo.big{font-size:2.1rem}
+
+/* menu */
+.levels{display:flex;justify-content:center;margin:0 0 26px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{font:inherit;text-align:left;color:var(--ink);background:var(--card);border:2px solid rgba(241,236,255,.14);border-radius:20px;padding:22px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,box-shadow .2s,transform .2s}
+.card:hover,.card:focus-visible{border-color:var(--acc);box-shadow:0 0 24px var(--accg);transform:translateY(-2px)}
+.card .em{font-size:40px;line-height:1}
+.card .t{font-weight:700;font-size:1.3rem}
+.card .d{color:var(--soft);font-size:1rem}
+.card .rec{color:var(--acc);font-size:.95rem;font-weight:700}
+
+/* learn */
+.tip{background:var(--card2);border-radius:16px;padding:14px 18px;margin:0 0 18px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.sc{background:var(--card);border:2px solid rgba(241,236,255,.14);border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;transition:border-color .2s,box-shadow .2s,transform .2s}
+.sc .name{font-weight:700;font-size:1.15rem;display:flex;align-items:center;gap:10px}
+.sc .name .em{font-size:28px}
+.sc .combo{font-size:1.25rem}
+.sc.lit{border-color:var(--good);box-shadow:0 0 26px rgba(111,234,158,.45);transform:scale(1.03)}
+.sc .tag{font-size:.85rem;color:var(--soft)}
+
+/* challenge */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:16px;height:16px;border-radius:4px;border:2px solid rgba(241,236,255,.25)}
+.dot.cur{border-color:var(--acc)}
+.dot.ok{background:var(--good);border-color:var(--good)}
+.dot.ko{background:var(--bad);border-color:var(--bad)}
+.count{color:var(--soft);font-size:.95rem}
+.stage{background:var(--card);border:2px solid var(--acc);border-radius:24px;padding:30px 24px;text-align:center;box-shadow:0 0 30px var(--accg)}
+.stage .ask{color:var(--soft);font-size:1.15rem;margin:0 0 8px}
+.stage .what{font-size:clamp(30px,5.5vw,46px);font-weight:700;margin:0 0 6px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.stage .what .em{font-size:1.2em}
+.press{display:inline-block;margin-top:14px;padding:10px 18px;border:2px dashed rgba(241,236,255,.3);border-radius:14px;color:var(--soft)}
+.opts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:18px}
+.opt{font:inherit;font-size:1.4rem;background:var(--card2);color:var(--ink);border:2px solid rgba(241,236,255,.2);border-radius:16px;padding:14px 18px;cursor:pointer}
+.opt:hover{border-color:var(--ink)}
+.opt.right{border-color:var(--good);box-shadow:0 0 20px rgba(111,234,158,.4)}
+.opt.wrong{border-color:var(--bad);opacity:.7}
+.fb{min-height:3.4em;margin-top:16px;font-size:1.15rem;font-weight:700}
+.fb.ok{color:var(--good)}
+.fb.ko{color:var(--bad)}
+.fb .sub{display:block;font-weight:400;color:var(--soft);font-size:1rem;margin-top:4px}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+
+/* results */
+.result{text-align:center}
+.grade{display:inline-block;font-family:var(--magic);font-size:72px;line-height:1;color:var(--acc);border:4px solid var(--acc);border-radius:50%;padding:22px 28px;margin:10px 0 14px;box-shadow:0 0 30px var(--accg)}
+.comment{font-family:var(--magic);font-size:2rem;margin:0 0 6px}
+.newrec{display:inline-block;background:var(--acc);color:var(--bg);font-weight:700;border-radius:999px;padding:4px 14px;margin:6px 0}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
+.btn{font:inherit;font-weight:700;font-size:1.05rem;border-radius:999px;padding:12px 24px;min-height:50px;cursor:pointer;border:2px solid var(--acc);background:transparent;color:var(--ink)}
+.btn.primary{background:var(--acc);color:var(--bg)}
+
+/* missions */
+.mstep{background:var(--card);border:2px solid var(--acc);border-radius:24px;padding:24px;box-shadow:0 0 30px var(--accg)}
+.mstep h3{margin:0 0 6px;font-size:1.4rem}
+.mstep ol{margin:8px 0 18px;padding-left:1.3em;display:grid;gap:8px}
+.mstep ol li{line-height:1.7}
+.boxes{display:grid;gap:14px}
+.boxlabel{display:block;font-weight:700;color:var(--soft);margin-bottom:6px}
+.field{width:100%;font:inherit;font-size:1.35rem;color:#15122B;background:#F7F5FF;border:3px solid #9C93C9;border-radius:12px;padding:12px 14px}
+.field:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px var(--accg)}
+textarea.field{min-height:110px;resize:vertical}
+.doc{background:#F7F5FF;color:#15122B;border-radius:12px;border:3px solid #9C93C9;padding:14px 16px;font-size:1.35rem;min-height:90px}
+.doc:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px var(--accg)}
+.docname{display:inline-flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
+.saved{color:var(--good);font-weight:700}
+
+@media (max-width:600px){ body{font-size:17px} .stage{padding:22px 14px} .combo.big{font-size:1.6rem} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="floor" aria-hidden="true"></div>
+<div class="wrap">
+  <nav class="bar">
+    <a class="pill" id="portal" href="../index.html">‹ Portail</a>
+    <button type="button" class="pill" id="menuBtn" hidden>Menu</button>
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Langue / Language">
+      <button type="button" data-lang="fr">Français</button>
+      <button type="button" data-lang="en">English</button>
+    </div>
+  </nav>
+  <main id="app"></main>
+</div>
+
+<!-- The portal's settings (class colors, international section) are reused when available. -->
+<script src="../liens.js"></script>
+<script src="outils.js"></script>
+<script>
+(function(){
+  /* ---------- computer type: Ctrl on Windows, ⌘ on Mac ---------- */
+  const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '';
+  const IS_MAC = /mac|iphone|ipad/i.test(platform);
+  const MOD_LABEL = IS_MAC ? '⌘ cmd' : 'Ctrl';
+  const modDown = e => IS_MAC ? e.metaKey : e.ctrlKey;
+
+  /* ---------- the shortcuts ---------- */
+  // press: true = students press it for real; false = asked as a quiz (the browser would close or open a tab)
+  const SC = [
+    { id: 'copy',   key: 'c', lvl: 1, press: true,  em: '📋', fr: 'Copier', en: 'Copy' },
+    { id: 'paste',  key: 'v', lvl: 1, press: true,  em: '📌', fr: 'Coller', en: 'Paste' },
+    { id: 'undo',   key: 'z', lvl: 1, press: true,  em: '↩️', fr: 'Annuler', en: 'Undo' },
+    { id: 'all',    key: 'a', lvl: 1, press: true,  em: '🔲', fr: 'Tout sélectionner', en: 'Select all' },
+    { id: 'cut',    key: 'x', lvl: 2, press: true,  em: '✂️', fr: 'Couper', en: 'Cut' },
+    { id: 'save',   key: 's', lvl: 2, press: true,  em: '💾', fr: 'Enregistrer', en: 'Save' },
+    { id: 'find',   key: 'f', lvl: 2, press: true,  em: '🔍', fr: 'Rechercher', en: 'Find' },
+    { id: 'bold',   key: 'b', lvl: 2, press: true,  em: '🅱️', fr: 'Mettre en gras', en: 'Bold' },
+    { id: 'italic', key: 'i', lvl: 2, press: true,  em: '✒️', fr: 'Mettre en italique', en: 'Italic' },
+    { id: 'newtab', key: 't', lvl: 2, press: false, em: '➕', fr: 'Ouvrir un nouvel onglet', en: 'Open a new tab' },
+    { id: 'close',  key: 'w', lvl: 2, press: false, em: '❎', fr: 'Fermer l’onglet', en: 'Close the tab' }
+  ];
+  const byKey = {}; SC.forEach(s => byKey[s.key] = s);
+  const STEPS = [
+    { id: 'learn',   fr: 'essaie 3 raccourcis dans Apprendre', en: 'try 3 shortcuts in Learn' },
+    { id: 'defi1',   fr: '8/10 au défi du niveau 1', en: '8/10 in the Level 1 challenge' },
+    { id: 'mis1',    fr: 'toutes les missions du niveau 1', en: 'every Level 1 mission' },
+    { id: 'defi2',   fr: '8/10 au défi du niveau 2', en: '8/10 in the Level 2 challenge' },
+    { id: 'mis2',    fr: 'toutes les missions du niveau 2', en: 'every Level 2 mission' },
+    { id: 'perfect', fr: '10/10 au défi du niveau 2', en: '10/10 in the Level 2 challenge' }
+  ];
+  const L = window.LabOutils;
+  const award = id => { if(L) L.award('raccourcis', STEPS, id, lang); };
+  const VOICE = '.lead, .tip, .stage .ask, .stage .what, .mstep h3, .mstep ol li';
+
+  /* ---------- texts ---------- */
+  const TX = {
+    fr: {
+      title: 'Les raccourcis clavier',
+      os: IS_MAC ? 'Tu es sur un Mac : la touche magique est ⌘ (cmd).' : 'Tu es sur Windows : la touche magique est Ctrl.',
+      lvl1: 'Niveau 1', lvl2: 'Niveau 2', levels: 'Niveau',
+      learn: 'Apprendre', learnD: 'Découvre les raccourcis et essaie-les.',
+      defi: 'Le défi des touches', defiD: '10 raccourcis à trouver.',
+      missions: 'Missions', missionsD: 'Utilise les raccourcis pour de vrai.',
+      record: n => 'Record\u00a0: ' + n,
+      tryIt: 'Essaie\u00a0! Garde la touche ' + MOD_LABEL + ' enfoncée et appuie sur une lettre\u00a0: la bonne carte s’allume.',
+      onlyQuiz: 'à connaître (pas à tester ici)',
+      doIt: 'Fais ce raccourci\u00a0:',
+      press: 'Appuie sur les touches de ton clavier',
+      whichOne: 'Quel raccourci permet de…',
+      hold: 'Garde la touche ' + MOD_LABEL + ' enfoncée, puis appuie sur la lettre.',
+      notThat: name => 'Ce n’est pas ça\u00a0: ' + MOD_LABEL + ' + ' + name.k + ', c’est «\u00a0' + name.t + '\u00a0».',
+      notThatAny: 'Ce n’est pas le bon raccourci.',
+      hint: 'Indice\u00a0:',
+      praise: ['Bravo\u00a0!', 'Exact\u00a0!', 'Super\u00a0!', 'Bien joué\u00a0!'],
+      q: (i, n) => 'Question ' + i + ' sur ' + n,
+      again: 'Rejouer', menu: 'Menu', newRec: 'Nouveau record\u00a0!',
+      comment: r => r === 1 ? 'Parfait\u00a0!' : r >= .8 ? 'Très bien\u00a0!' : r >= .6 ? 'Bien, continue\u00a0!' : 'Entraîne-toi encore\u00a0!',
+      m: (i, n) => 'Mission ' + i + ' sur ' + n,
+      mDone: 'Mission réussie\u00a0!', next: 'Mission suivante', allDone: 'Toutes les missions sont réussies\u00a0!',
+      useIt: 'Bien essayé… mais utilise le raccourci\u00a0!',
+      box1: 'Case 1', box2: 'Case 2', portal: '‹ Portail'
+    },
+    en: {
+      title: 'Keyboard shortcuts',
+      os: IS_MAC ? 'You are on a Mac: the magic key is ⌘ (cmd).' : 'You are on Windows: the magic key is Ctrl.',
+      lvl1: 'Level 1', lvl2: 'Level 2', levels: 'Level',
+      learn: 'Learn', learnD: 'Discover the shortcuts and try them.',
+      defi: 'Shortcut challenge', defiD: '10 shortcuts to find.',
+      missions: 'Missions', missionsD: 'Use the shortcuts for real.',
+      record: n => 'Best: ' + n,
+      tryIt: 'Try it! Hold down ' + MOD_LABEL + ' and press a letter: the right card lights up.',
+      onlyQuiz: 'good to know (not tested here)',
+      doIt: 'Do this shortcut:',
+      press: 'Press the keys on your keyboard',
+      whichOne: 'Which shortcut lets you…',
+      hold: 'Hold down ' + MOD_LABEL + ', then press the letter.',
+      notThat: name => 'Not quite: ' + MOD_LABEL + ' + ' + name.k + ' is “' + name.t + '”.',
+      notThatAny: 'That is not the right shortcut.',
+      hint: 'Hint:',
+      praise: ['Well done!', 'Correct!', 'Great!', 'Nice!'],
+      q: (i, n) => 'Question ' + i + ' of ' + n,
+      again: 'Play again', menu: 'Menu', newRec: 'New best score!',
+      comment: r => r === 1 ? 'Perfect!' : r >= .8 ? 'Very good!' : r >= .6 ? 'Good, keep going!' : 'Keep practicing!',
+      m: (i, n) => 'Mission ' + i + ' of ' + n,
+      mDone: 'Mission complete!', next: 'Next mission', allDone: 'All missions complete!',
+      useIt: 'Nice try… but use the shortcut!',
+      box1: 'Box 1', box2: 'Box 2', portal: '‹ Portal'
+    }
+  };
+
+  /* ---------- class, language, color from the portal link (#ce2-3) ---------- */
+  const m = location.hash.match(/^#((ce|cm)([12])(?:-([1-4]))?|club)$/i);
+  const classId = m ? m[1].toLowerCase() : '';
+  const levelId = m && m[2] ? (m[2] + m[3]).toLowerCase() : '';
+  const intl = (typeof SECTION_INTERNATIONALE !== 'undefined' ? SECTION_INTERNATIONALE : ['ce1-1', 'ce2-1', 'cm1-1', 'cm2-1']).map(x => String(x).toLowerCase());
+  const store = { get(k){ try{ return localStorage.getItem('raccourcis-' + k); }catch(e){ return null; } }, set(k, v){ try{ localStorage.setItem('raccourcis-' + k, v); }catch(e){} } };
+  let lang = classId ? (intl.includes(classId) ? 'en' : 'fr') : (store.get('lang') || 'fr');
+  let level = levelId === 'cm1' || levelId === 'cm2' || classId === 'club' ? 2 : (levelId ? 1 : Number(store.get('level') || 1));
+  let accent = '#B08CFF';
+  if(typeof NIVEAUX !== 'undefined'){ const nv = NIVEAUX.find(n => n.id === levelId); if(nv) accent = nv.couleur; }
+  if(classId === 'club' && typeof CLUB !== 'undefined') accent = CLUB.couleur;
+  const rgba = (hex, a) => { const n = parseInt(hex.replace('#', ''), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+  document.documentElement.style.setProperty('--acc', accent);
+  document.documentElement.style.setProperty('--accg', rgba(accent, .35));
+  if(classId) document.getElementById('portal').href = '../index.html#' + classId;
+
+  const app = document.getElementById('app');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const t = () => TX[lang];
+  const name = s => s[lang];
+  const combo = (key, big) => '<span class="combo' + (big ? ' big' : '') + '"><span class="kc">' + MOD_LABEL + '</span><span class="plus">+</span><span class="kc">' + key.toUpperCase() + '</span></span>';
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pool = () => SC.filter(s => s.lvl <= level);
+
+  /* ---------- screen handling ---------- */
+  let screen = 'menu', keyHandler = null;
+  function guard(on){ window.onbeforeunload = on ? (e => { e.preventDefault(); e.returnValue = ''; return ''; }) : null; }
+  function show(name, html){
+    screen = name; app.innerHTML = html; keyHandler = null; guard(false);
+    if(L) L.voice(app, VOICE, lang);
+    document.getElementById('menuBtn').hidden = name === 'menu';
+    document.getElementById('portal').textContent = t().portal;
+    document.documentElement.lang = lang;
+    document.title = t().title;
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('keydown', e => { if(keyHandler) keyHandler(e); });
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+    lang = b.dataset.lang; store.set('lang', lang);
+    if(screen === 'menu') menu(); else if(screen === 'learn') learn(); else menu();
+  }));
+  document.getElementById('menuBtn').addEventListener('click', menu);
+  document.getElementById('portal').addEventListener('click', () => guard(false));
+
+  /* ---------- menu ---------- */
+  function menu(){
+    const bestD = store.get('defi-' + level);
+    show('menu',
+      '<h1>' + t().title + '</h1><p class="lead">' + t().os + '</p>' + (L ? L.badge('raccourcis', STEPS, lang) : '') +
+      '<div class="levels"><div class="seg" role="group" aria-label="' + t().levels + '">' +
+        '<button type="button" data-level="1" aria-pressed="' + (level === 1) + '">' + t().lvl1 + ' · CE1–CE2</button>' +
+        '<button type="button" data-level="2" aria-pressed="' + (level === 2) + '">' + t().lvl2 + ' · CM1–CM2</button>' +
+      '</div></div>' +
+      '<div class="cards">' +
+        '<button type="button" class="card" data-go="learn"><span class="em">🎓</span><span class="t">' + t().learn + '</span><span class="d">' + t().learnD + '</span></button>' +
+        '<button type="button" class="card" data-go="defi"><span class="em">⚡</span><span class="t">' + t().defi + '</span><span class="d">' + t().defiD + '</span>' +
+          (bestD ? '<span class="rec">' + t().record(bestD + '/10') + '</span>' : '') + '</button>' +
+        '<button type="button" class="card" data-go="missions"><span class="em">🎯</span><span class="t">' + t().missions + '</span><span class="d">' + t().missionsD + '</span></button>' +
+      '</div>');
+    app.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => { level = Number(b.dataset.level); store.set('level', level); menu(); }));
+    app.querySelector('[data-go="learn"]').addEventListener('click', learn);
+    app.querySelector('[data-go="defi"]').addEventListener('click', startDefi);
+    app.querySelector('[data-go="missions"]').addEventListener('click', startMissions);
+  }
+
+  /* ---------- learn ---------- */
+  const tried = new Set();
+  function learn(){
+    show('learn',
+      '<h2>' + t().learn + '</h2><p class="tip">' + t().tryIt + '</p>' +
+      '<div class="grid">' + pool().map(s =>
+        '<div class="sc" id="sc-' + s.id + '"><span class="name"><span class="em" aria-hidden="true">' + s.em + '</span>' + esc(name(s)) + '</span>' +
+        combo(s.key) + (s.press ? '' : '<span class="tag">' + t().onlyQuiz + '</span>') + '</div>').join('') + '</div>');
+    keyHandler = e => {
+      if(!modDown(e) || e.key.length !== 1) return;
+      const s = byKey[e.key.toLowerCase()];
+      if(!s || s.lvl > level || !s.press) return;
+      e.preventDefault();
+      const card = document.getElementById('sc-' + s.id); if(!card) return;
+      tried.add(s.id); if(tried.size >= 3) award('learn');
+      card.classList.add('lit'); setTimeout(() => card.classList.remove('lit'), 900);
+    };
+  }
+
+  /* ---------- challenge ---------- */
+  let D = null;
+  function startDefi(){
+    const p = pool();
+    let list = [];
+    while(list.length < 10) list = list.concat(shuffle(p.slice()));
+    list = list.slice(0, 10);
+    for(let i = 1; i < list.length; i++) if(list[i] === list[i - 1]){ const j = list.findIndex((x, k) => k > i && x !== list[i - 1]); if(j > 0) [list[i], list[j]] = [list[j], list[i]]; }
+    D = { qs: list.map(s => ({ s, ok: null, tries: 0 })), i: 0, score: 0, locked: false };
+    question();
+  }
+  function dots(){ return '<div class="dots">' + D.qs.map((q, k) => '<span class="dot' + (q.ok === true ? ' ok' : q.ok === false ? ' ko' : k === D.i ? ' cur' : '') + '"></span>').join('') + '</div>'; }
+  function question(){
+    const q = D.qs[D.i], s = q.s;
+    let body;
+    if(s.press){
+      body = '<p class="ask">' + t().doIt + '</p><p class="what"><span class="em" aria-hidden="true">' + s.em + '</span>' + esc(name(s)) + '</p>' +
+             '<span class="press">⌨️ ' + t().press + '</span>';
+    } else {
+      const keys = shuffle([s.key].concat(shuffle(['t', 'w', 'n', 'q'].filter(k => k !== s.key)).slice(0, 2)));
+      body = '<p class="ask">' + t().whichOne + '</p><p class="what"><span class="em" aria-hidden="true">' + s.em + '</span>' + esc(name(s).charAt(0).toLowerCase() + name(s).slice(1)) + '\u00a0?</p>' +
+             '<div class="opts">' + keys.map(k => '<button type="button" class="opt" data-k="' + k + '">' + combo(k) + '</button>').join('') + '</div>';
+    }
+    show('defi', '<div class="top">' + dots() + '<span class="count">' + t().q(D.i + 1, D.qs.length) + '</span></div>' +
+      '<div class="stage" id="stage">' + body + '<div class="fb" id="fb" aria-live="polite"></div></div>');
+    guard(true);
+    D.locked = false;
+    if(s.press){
+      keyHandler = e => {
+        if(D.locked) return;
+        if(['Control', 'Meta', 'Shift', 'Alt', 'CapsLock', 'Tab'].includes(e.key)) return;
+        if(!modDown(e)){ if(e.key.length === 1) feedback(false, t().hold); return; }
+        if(e.key.length !== 1) return;
+        const k = e.key.toLowerCase();
+        if(!['w', 't', 'n', 'q'].includes(k)) e.preventDefault();
+        if(k === s.key) answer(true);
+        else { const other = byKey[k]; answer(false, other ? t().notThat({ k: k.toUpperCase(), t: name(other) }) : t().notThatAny); }
+      };
+    } else {
+      app.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+        if(D.locked) return;
+        if(b.dataset.k === s.key){ b.classList.add('right'); answer(true); }
+        else { b.classList.add('wrong'); b.disabled = true; answer(false, t().notThatAny); }
+      }));
+    }
+  }
+  function feedback(ok, msg, sub){
+    const fb = document.getElementById('fb'); if(!fb) return;
+    fb.className = 'fb ' + (ok ? 'ok' : 'ko');
+    fb.innerHTML = esc(msg) + (sub ? '<span class="sub">' + sub + '</span>' : '');
+    if(!ok){ const st = document.getElementById('stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); }
+  }
+  function answer(ok, msg){
+    const q = D.qs[D.i];
+    if(ok){
+      D.locked = true;
+      if(q.tries === 0){ q.ok = true; D.score++; } else q.ok = false;
+      feedback(true, rnd(t().praise), combo(q.s.key));
+      setTimeout(() => { D.i++; if(D.i >= D.qs.length) endDefi(); else question(); }, 1100);
+    } else {
+      q.tries++;
+      feedback(false, msg, q.s.press && q.tries >= 1 ? t().hint + ' ' + combo(q.s.key) : '');
+    }
+  }
+  function endDefi(){
+    const r = D.score / D.qs.length;
+    const best = Number(store.get('defi-' + level) || 0);
+    const isNew = D.score > best;
+    if(isNew) store.set('defi-' + level, D.score);
+    if(D.score >= 8) award(level === 1 ? 'defi1' : 'defi2');
+    if(level === 2 && D.score === 10) award('perfect');
+    show('end', '<div class="result"><div class="grade">' + D.score + '/' + D.qs.length + '</div>' +
+      '<p class="comment">' + t().comment(r) + '</p>' + (isNew && best ? '<span class="newrec">' + t().newRec + '</span>' : '') +
+      dots() +
+      '<div class="actions"><button type="button" class="btn primary" id="again">' + t().again + '</button><button type="button" class="btn" id="back">' + t().menu + '</button></div></div>');
+    document.getElementById('again').addEventListener('click', startDefi);
+    document.getElementById('back').addEventListener('click', menu);
+  }
+
+  /* ---------- missions: real use ---------- */
+  const norm = s => String(s).toLowerCase().replace(/\s+/g, '');
+  const MISSIONS = [
+    { id: 'copypaste', lvl: 1,
+      fr: { h: 'Copier-coller', steps: ['Clique dans la case 1 et fais ' + combo('a') + ' pour tout sélectionner.', 'Copie avec ' + combo('c') + '.', 'Clique dans la case 2 et colle avec ' + combo('v') + '.'], word: 'ordinateur' },
+      en: { h: 'Copy and paste', steps: ['Click in box 1 and press ' + combo('a') + ' to select everything.', 'Copy with ' + combo('c') + '.', 'Click in box 2 and paste with ' + combo('v') + '.'], word: 'computer' },
+      html: x => '<div class="boxes"><label><span class="boxlabel">' + t().box1 + '</span><input class="field" id="src" readonly value="' + esc(x.word) + '"></label>' +
+                 '<label><span class="boxlabel">' + t().box2 + '</span><input class="field" id="dst" autocomplete="off" spellcheck="false"></label></div>',
+      wire: (x, done, nudge) => {
+        const dst = document.getElementById('dst');
+        dst.addEventListener('input', e => {
+          if(norm(dst.value) !== norm(x.word)) return;
+          if(e.inputType === 'insertFromPaste') done(); else nudge();
+        });
+      } },
+    { id: 'selectall', lvl: 1,
+      fr: { h: 'Tout effacer d’un coup', steps: ['Clique dans le texte.', 'Sélectionne tout avec ' + combo('a') + '.', 'Appuie sur la touche Retour arrière ⌫ pour tout effacer.'], text: 'blablabla blablabla blablabla blablabla blablabla blablabla blablabla' },
+      en: { h: 'Delete everything at once', steps: ['Click in the text.', 'Select everything with ' + combo('a') + '.', 'Press Backspace ⌫ to delete it all.'], text: 'blah blah blah blah blah blah blah blah blah blah blah blah blah' },
+      html: x => '<textarea class="field" id="ta" spellcheck="false">' + esc(x.text) + '</textarea>',
+      wire: (x, done, nudge) => {
+        const ta = document.getElementById('ta'); let usedAll = false;
+        ta.addEventListener('keydown', e => { if(modDown(e) && e.key.toLowerCase() === 'a') usedAll = true; });
+        ta.addEventListener('input', () => { if(ta.value.trim() === ''){ if(usedAll) done(); else nudge(); } });
+      } },
+    { id: 'undo', lvl: 1,
+      fr: { h: 'Oups… Annuler\u00a0!', steps: ['Clique à la fin de la phrase.', 'Efface le dernier mot avec la touche Retour arrière ⌫.', 'Oups\u00a0! Fais-le revenir avec ' + combo('z') + '.'], text: 'Le Lab de Monsieur Tomasi est magique' },
+      en: { h: 'Oops… Undo!', steps: ['Click at the end of the sentence.', 'Delete the last word with Backspace ⌫.', 'Oops! Bring it back with ' + combo('z') + '.'], text: 'Mr. Tomasi’s Lab is magical' },
+      html: x => '<textarea class="field" id="ta" spellcheck="false">' + esc(x.text) + '</textarea>',
+      wire: (x, done) => {
+        const ta = document.getElementById('ta'); let changed = false;
+        ta.addEventListener('input', e => {
+          if(ta.value !== x.text){ changed = true; return; }
+          if(changed && (e.inputType === 'historyUndo' || !e.inputType)) done();
+        });
+      } },
+    { id: 'cutpaste', lvl: 2,
+      fr: { h: 'Remets la phrase dans l’ordre', steps: ['Sélectionne le mot «\u00a0Le\u00a0» avec la souris.', 'Coupe-le avec ' + combo('x') + '.', 'Clique au tout début de la phrase et colle avec ' + combo('v') + '.'], text: 'chat Le dort.', goal: 'Le chat dort.' },
+      en: { h: 'Put the sentence in order', steps: ['Select the word “The” with the mouse.', 'Cut it with ' + combo('x') + '.', 'Click at the very start of the sentence and paste with ' + combo('v') + '.'], text: 'cat The sleeps.', goal: 'The cat sleeps.' },
+      html: x => '<input class="field" id="ta" autocomplete="off" spellcheck="false" value="' + esc(x.text) + '">',
+      wire: (x, done, nudge) => {
+        const ta = document.getElementById('ta'); let cut = false;
+        ta.addEventListener('cut', () => { cut = true; });
+        ta.addEventListener('input', () => { if(norm(ta.value) === norm(x.goal)){ if(cut){ ta.value = x.goal; done(); } else nudge(); } });
+      } },
+    { id: 'bold', lvl: 2,
+      fr: { h: 'Un mot en gras', steps: ['Sélectionne le mot «\u00a0important\u00a0» avec la souris.', 'Mets-le en gras avec ' + combo('b') + '.'], before: 'Ce message est ', word: 'important', after: '\u00a0!' },
+      en: { h: 'Make a word bold', steps: ['Select the word “important” with the mouse.', 'Make it bold with ' + combo('b') + '.'], before: 'This message is ', word: 'important', after: '!' },
+      html: x => '<div class="doc" id="doc" contenteditable="true" spellcheck="false">' + esc(x.before) + esc(x.word) + esc(x.after) + '</div>',
+      wire: (x, done) => {
+        const doc = document.getElementById('doc');
+        const check = () => {
+          const b = doc.querySelector('b, strong');
+          if(b && norm(b.textContent).includes(norm(x.word))) done();
+          else [...doc.querySelectorAll('span')].forEach(sp => { if(/bold|700/.test(sp.style.fontWeight) && norm(sp.textContent).includes(norm(x.word))) done(); });
+        };
+        doc.addEventListener('input', check);
+        doc.addEventListener('keyup', check);
+      } },
+    { id: 'save', lvl: 2,
+      fr: { h: 'Enregistre ton travail', steps: ['Ajoute un mot à ton histoire.', 'Enregistre avec ' + combo('s') + '.'], file: 'mon-histoire', text: 'Il était une fois un robot qui' },
+      en: { h: 'Save your work', steps: ['Add a word to your story.', 'Save with ' + combo('s') + '.'], file: 'my-story', text: 'Once upon a time, a robot' },
+      html: x => '<span class="docname">📄 ' + esc(x.file) + ' <span id="savedTag"></span></span><textarea class="field" id="ta" spellcheck="false">' + esc(x.text) + '</textarea>',
+      wire: (x, done, nudge) => {
+        const ta = document.getElementById('ta');
+        ta.addEventListener('keydown', e => {
+          if(modDown(e) && e.key.toLowerCase() === 's'){
+            e.preventDefault();
+            if(ta.value.trim() !== x.text.trim()){ document.getElementById('savedTag').innerHTML = '<span class="saved">✓</span>'; done(); }
+            else nudge(lang === 'fr' ? 'Ajoute d’abord un mot\u00a0!' : 'Add a word first!');
+          }
+        });
+      } }
+  ];
+  let M = null;
+  function startMissions(){ M = { list: MISSIONS.filter(x => x.lvl <= level), i: 0 }; mission(); }
+  function mission(){
+    const ms = M.list[M.i], x = ms[lang];
+    show('missions', '<div class="top"><div class="dots">' + M.list.map((_, k) => '<span class="dot' + (k < M.i ? ' ok' : k === M.i ? ' cur' : '') + '"></span>').join('') + '</div>' +
+      '<span class="count">' + t().m(M.i + 1, M.list.length) + '</span></div>' +
+      '<div class="mstep" id="stage"><h3>' + esc(x.h) + '</h3><ol>' + x.steps.map(s => '<li>' + s + '</li>').join('') + '</ol>' +
+      ms.html(x) + '<div class="fb" id="fb" aria-live="polite"></div><div class="actions" id="nextWrap" hidden></div></div>');
+    let finished = false;
+    keyHandler = e => { if(modDown(e) && e.key.length === 1 && ['s', 'f', 'p'].includes(e.key.toLowerCase())) e.preventDefault(); };
+    ms.wire(x, () => {
+      if(finished) return; finished = true;
+      if(M.i === M.list.length - 1){ award('mis1'); if(level === 2) award('mis2'); }
+      feedback(true, t().mDone);
+      const last = M.i === M.list.length - 1;
+      const nw = document.getElementById('nextWrap'); nw.hidden = false;
+      nw.innerHTML = last ? '<p class="comment" style="width:100%;text-align:center">🏆 ' + t().allDone + '</p><button type="button" class="btn primary" id="nx">' + t().menu + '</button>'
+                          : '<button type="button" class="btn primary" id="nx">' + t().next + '</button>';
+      document.getElementById('nx').addEventListener('click', () => { if(last) menu(); else { M.i++; mission(); } });
+      document.getElementById('nx').focus();
+    }, msg => { if(!finished) feedback(false, msg || t().useIt); });
+  }
+
+  menu();
+})();
+</script>
+</body>
+</html>

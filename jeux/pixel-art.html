@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Le pixel art</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Space+Mono&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+  --bg:#0B0918; --card:#15122B; --card2:#1D1940; --ink:#F1ECFF; --soft:#C9C1EC;
+  --acc:#B08CFF; --good:#6FEA9E; --bad:#FF7A85;
+  --font:'Andika',Verdana,serif;
+  --magic:'Uncial Antiqua',Georgia,serif;
+  --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:19px;line-height:1.5;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:8px}
+.floor{position:fixed;left:50%;top:20vh;width:980px;height:980px;margin-left:-490px;border-radius:50%;border:1px solid rgba(176,140,255,.12);pointer-events:none}
+.wrap{position:relative;max-width:1020px;margin:0 auto;padding:24px 20px 60px}
+
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:20px}
+.pill{font:inherit;font-weight:700;font-size:.95rem;color:var(--ink);background:transparent;border:1.5px solid rgba(241,236,255,.35);border-radius:999px;padding:8px 18px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.pill:hover{border-color:var(--ink)}
+.bar .spacer{margin-right:auto}
+.seg{display:inline-flex;border:1.5px solid rgba(241,236,255,.35);border-radius:999px;overflow:hidden}
+.seg button{font:inherit;font-size:.9rem;font-weight:700;background:transparent;color:var(--soft);border:0;padding:8px 14px;min-height:42px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+h1{font-family:var(--magic);font-weight:400;font-size:clamp(34px,6vw,54px);line-height:1.1;margin:8px 0 6px;text-align:center;text-shadow:0 0 20px rgba(79,227,232,.4),0 0 40px rgba(176,140,255,.3)}
+.lead{text-align:center;color:var(--soft);margin:0 0 26px;font-size:1.1rem}
+h2{font-family:var(--magic);font-weight:400;font-size:30px;line-height:1.15;margin:0 0 12px;color:var(--acc)}
+
+/* results */
+.result{text-align:center}
+.grade{display:inline-block;font-family:var(--magic);font-size:72px;line-height:1;color:var(--acc);border:4px solid var(--acc);border-radius:50%;padding:22px 28px;margin:10px 0 14px;box-shadow:0 0 30px var(--accg)}
+.comment{font-family:var(--magic);font-size:2rem;margin:0 0 6px}
+.newrec{display:inline-block;background:var(--acc);color:var(--bg);font-weight:700;border-radius:999px;padding:4px 14px;margin:6px 0}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
+.btn{font:inherit;font-weight:700;font-size:1.05rem;border-radius:999px;padding:12px 24px;min-height:50px;cursor:pointer;border:2px solid var(--acc);background:transparent;color:var(--ink)}
+.btn.primary{background:var(--acc);color:var(--bg)}
+
+
+/* menu cards */
+.levels{display:flex;justify-content:center;margin:0 0 26px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{font:inherit;text-align:left;color:var(--ink);background:var(--card);border:2px solid rgba(241,236,255,.14);border-radius:20px;padding:22px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,box-shadow .2s,transform .2s}
+.card:hover,.card:focus-visible{border-color:var(--acc);box-shadow:0 0 24px var(--accg);transform:translateY(-2px)}
+.card .em{font-size:40px;line-height:1}
+.card .t{font-weight:700;font-size:1.3rem}
+.card .d{color:var(--soft);font-size:1rem}
+.card .rec{color:var(--acc);font-size:.95rem;font-weight:700}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:16px;height:16px;border-radius:4px;border:2px solid rgba(241,236,255,.25)}
+.dot.cur{border-color:var(--acc)}
+.dot.ok{background:var(--good);border-color:var(--good)}
+.dot.ko{background:var(--bad);border-color:var(--bad)}
+.dot.meh{background:#FFD43B;border-color:#FFD43B}
+.count{color:var(--soft);font-size:.95rem}
+.tip{background:var(--card2);border-radius:16px;padding:14px 18px;margin:0 0 18px;color:var(--soft)}
+
+
+/* pixel art */
+.layout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){ .layout{grid-template-columns:1fr} }
+.board{background:var(--card);border:2px solid var(--acc);border-radius:22px;padding:16px;box-shadow:0 0 30px var(--accg);justify-self:center}
+.gridwrap{display:grid;gap:3px;touch-action:none;user-select:none;-webkit-user-select:none}
+.lab{display:grid;place-items:center;font-size:clamp(13px,1.6vw,16px);color:var(--soft);font-weight:400}
+.code{font-family:var(--mono);font-size:clamp(12px,1.7vw,17px);color:var(--acc);display:flex;align-items:center;padding-right:8px;letter-spacing:.12em;white-space:nowrap}
+.px{width:var(--cell);height:var(--cell);border-radius:5px;border:1px solid #C9C3E6;background:#F7F5FF;padding:0;cursor:pointer}
+.px:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.px.bad{box-shadow:inset 0 0 0 3px #FF3B4E}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.duo{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.gtitle{font-weight:700;text-align:center;margin:0 0 8px;color:var(--soft)}
+.dg{width:var(--cell);height:var(--cell);display:grid;place-items:center;border-radius:5px;background:var(--card2);font-family:var(--mono);font-size:calc(var(--cell) * .5);color:rgba(241,236,255,.45)}
+.dg.on{color:var(--acc)}
+.dg.num{color:var(--ink)}
+.dg.hl,.px.hl{outline:3px solid var(--acc);outline-offset:1px}
+.lab.hl{color:var(--acc);font-weight:700}
+.here{font-size:1.15rem;margin:10px 0 0;color:var(--soft)}
+.here b{color:var(--ink);font-size:1.4rem}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:20px;height:20px;border-radius:5px;border:1.5px solid rgba(255,255,255,.6)}
+.single{display:flex;flex-direction:column;gap:16px}
+.single .board{justify-self:auto;align-self:center}
+.panel{background:var(--card);border-radius:18px;padding:16px;border:1.5px solid rgba(241,236,255,.14)}
+.panel h3{margin:0 0 10px;font-size:1.1rem}
+.palette{display:flex;flex-wrap:wrap;gap:8px}
+.sw{font:inherit;display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;border:2px solid rgba(241,236,255,.2);background:var(--card2);color:var(--ink);cursor:pointer;font-size:.95rem}
+.sw i{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:inline-grid;place-items:center;font-style:normal;font-family:var(--mono);font-size:13px;color:#15122B}
+.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 3px var(--accg)}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.todo li{display:flex;gap:10px;align-items:flex-start;line-height:1.7}
+.todo i{flex:none;width:22px;height:22px;border-radius:6px;margin-top:4px;border:2px solid rgba(255,255,255,.5)}
+.todo .c{display:inline-block;margin:0 2px;padding:0 6px;border-radius:6px;background:var(--card2);font-weight:400}
+.todo .c.done{background:var(--good);color:#15122B;text-decoration:line-through}
+.state{font-size:1.1rem;font-weight:700;min-height:2.6em}
+.state.ok{color:var(--good)}
+.state .sub{display:block;font-weight:400;color:var(--soft);font-size:1rem}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn.small{font-size:.95rem;padding:8px 16px;min-height:44px}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+.toggle input{width:20px;height:20px}
+.codebox{font-family:var(--mono);font-size:14px;line-height:1.55;background:var(--bg);border-radius:12px;padding:10px 12px;color:var(--soft);white-space:pre;overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="floor" aria-hidden="true"></div>
+<div class="wrap">
+  <nav class="bar">
+    <a class="pill" id="portal" href="../index.html">‹ Portail</a>
+    <button type="button" class="pill" id="menuBtn" hidden>Menu</button>
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Langue / Language">
+      <button type="button" data-lang="fr">Français</button>
+      <button type="button" data-lang="en">English</button>
+    </div>
+  </nav>
+  <main id="app"></main>
+</div>
+<script src="../liens.js"></script>
+<script src="outils.js"></script>
+<script>
+(function(){
+  /* ---------- colors (letter = color; digit = its number in the color code) ---------- */
+  const PAL = [
+    { k: '.', d: 0, hex: '#F7F5FF', fr: 'blanc',  en: 'white'  },
+    { k: 'k', d: 1, hex: '#2B2540', fr: 'noir',   en: 'black'  },
+    { k: 'r', d: 2, hex: '#E8414F', fr: 'rouge',  en: 'red'    },
+    { k: 'y', d: 3, hex: '#FFD43B', fr: 'jaune',  en: 'yellow' },
+    { k: 'b', d: 4, hex: '#3B82F6', fr: 'bleu',   en: 'blue'   },
+    { k: 'g', d: 5, hex: '#2FB45A', fr: 'vert',   en: 'green'  },
+    { k: 'o', d: 6, hex: '#FF9A3C', fr: 'orange', en: 'orange' },
+    { k: 'n', d: 7, hex: '#9A5B2F', fr: 'marron', en: 'brown'  },
+    { k: 'p', d: 8, hex: '#FF7EB6', fr: 'rose',   en: 'pink'   }
+  ];
+  const byK = {}; PAL.forEach(c => byK[c.k] = c);
+  const byD = {}; PAL.forEach(c => byD[c.d] = c);
+
+  /* ---------- pictures (8 × 8) ---------- */
+  // Coordinates (level 1): letters = colors
+  const COORD = [
+    { fr: 'un visage', en: 'a face', rows: ['........', '..k..k..', '..k..k..', '........', '.k....k.', '..kkkk..', '........', '........'] },
+    { fr: 'une fleur', en: 'a flower', rows: ['........', '..p.p...', '...y....', '..p.p...', '...g....', '...g.g..', '...gg...', '...g....'] },
+    { fr: 'un cœur', en: 'a heart', rows: ['........', '.rr.rr..', 'rrrrrrr.', '.rrrrr..', '..rrr...', '...r....', '........', '........'] },
+    { fr: 'un arbre', en: 'a tree', rows: ['........', '...gg...', '..gggg..', '.gggggg.', '...nn...', '...nn...', '........', '........'] },
+    { fr: 'un bateau', en: 'a boat', rows: ['........', '....k...', '....rr..', '....rrr.', '....k...', '.nnnnnn.', '..nnnn..', '........'] }
+  ];
+  // Binary (level 2): 1 = colored square
+  const BIN = [
+    { fr: 'un cœur', en: 'a heart', rows: ['00000000', '01100110', '11111111', '11111111', '01111110', '00111100', '00011000', '00000000'] },
+    { fr: 'une maison', en: 'a house', rows: ['00011000', '00111100', '01111110', '11111111', '01000010', '01011010', '01011010', '01111110'] },
+    { fr: 'un robot', en: 'a robot', rows: ['00011000', '01111110', '01011010', '01111110', '01000010', '01111110', '00100100', '00100100'] },
+    { fr: 'un chat', en: 'a cat', rows: ['01000010', '01100110', '01111110', '01011010', '01111110', '01100110', '00111100', '00000000'] },
+    { fr: 'une étoile', en: 'a star', rows: ['00011000', '00011000', '11111111', '01111110', '00111100', '00111100', '01100110', '11000011'] }
+  ];
+  // Color code (level 2): each digit = a color
+  const NUM = [
+    { fr: 'une pomme', en: 'an apple', rows: ['00007550', '00007500', '02222220', '22222222', '22222222', '22222222', '02222220', '00222200'] },
+    { fr: 'un soleil', en: 'a sun', rows: ['60060060', '03333330', '03333330', '63333336', '63333336', '03333330', '03333330', '60060060'] },
+    { fr: 'une coccinelle', en: 'a ladybug', rows: ['00011000', '00111100', '22211222', '21211212', '22211222', '21211212', '22211222', '02211220'] },
+    { fr: 'un poisson', en: 'a fish', rows: ['00000000', '00444006', '04144066', '44444666', '04444066', '00444006', '00000000', '00000000'] },
+    { fr: 'un arbre', en: 'a tree', rows: ['00055000', '00555500', '05555550', '55555555', '05555550', '00077000', '00077000', '00777700'] }
+  ];
+
+  /* ---------- texts ---------- */
+  const TX = {
+    fr: {
+      title: 'Le pixel art', lead: 'Une image d’ordinateur est faite de petits carrés\u00a0: les pixels.',
+      lvl1: 'Niveau 1 · CE1–CE2', lvl2: 'Niveau 2 · CM1–CM2', levels: 'Niveau',
+      coord: 'Les coordonnées', coordD: 'Colorie les cases indiquées pour découvrir l’image.',
+      bin: 'Le code binaire', binD: '1 = case coloriée, 0 = case vide.',
+      num: 'Le code couleur', numD: 'Chaque chiffre est une couleur.',
+      studio: 'L’atelier', studioD: 'Dessine librement et découvre son code.',
+      done: (a, b) => a + '/' + b + ' images',
+      pick: 'Choisis une couleur', toDo: 'À colorier', erase: 'Gomme', clear: 'Tout effacer',
+      howCoord: '<b>1.</b> Choisis la couleur. <b>2.</b> Trouve chaque case de la liste\u00a0: la lettre est en haut (la colonne), le chiffre à gauche (la ligne). <b>3.</b> Clique dessus pour la colorier (un 2ᵉ clic l’efface).',
+      here: 'Tu es sur la case',
+      howBin: 'À gauche, l’image est écrite en code. À droite, c’est ton dessin. Chaque <b>1</b> = une case à colorier <b>au même endroit</b> dans ton dessin. Chaque <b>0</b> = une case qui reste blanche.',
+      codeT: 'Le code', drawT: 'Ton dessin', legendBin: '<span><b>1</b>\u00a0= je colorie</span><span><b>0</b>\u00a0= je laisse blanc</span>',
+      howNum: 'À gauche, l’image est écrite en chiffres. Chaque chiffre est une couleur. <b>1.</b> Choisis une couleur (par exemple <b>2 = rouge</b>). <b>2.</b> Colorie dans ton dessin toutes les cases qui ont ce chiffre, <b>au même endroit</b>. <b>0</b> = la case reste blanche.',
+      left: n => 'Encore ' + n + ' case' + (n > 1 ? 's' : '') + ' à trouver.',
+      wrong: n => n + ' case' + (n > 1 ? 's' : '') + ' en trop ou de la mauvaise couleur (entourée' + (n > 1 ? 's' : '') + ' en rouge).',
+      check: 'Vérifier', next: 'Image suivante', bravo: what => 'Bravo\u00a0! C’est ' + what + '\u00a0!',
+      allDone: 'Toutes les images sont terminées\u00a0!', menu: 'Menu', picture: (i, n) => 'Image ' + i + ' sur ' + n,
+      code: 'Le code de ton dessin', asBinary: 'Voir en binaire (0 et 1)', portal: '‹ Portail', cell: (c, col) => 'Case ' + c + (col ? ', ' + col : '')
+    },
+    en: {
+      title: 'Pixel art', lead: 'A computer picture is made of tiny squares: pixels.',
+      lvl1: 'Level 1 · CE1–CE2', lvl2: 'Level 2 · CM1–CM2', levels: 'Level',
+      coord: 'Coordinates', coordD: 'Color the squares listed to reveal the picture.',
+      bin: 'Binary code', binD: '1 = colored square, 0 = empty square.',
+      num: 'Color code', numD: 'Each digit is a color.',
+      studio: 'The studio', studioD: 'Draw freely and see its code.',
+      done: (a, b) => a + '/' + b + ' pictures',
+      pick: 'Pick a color', toDo: 'To color', erase: 'Eraser', clear: 'Clear all',
+      howCoord: '<b>1.</b> Pick the color. <b>2.</b> Find each square in the list: the letter is at the top (the column), the number on the left (the row). <b>3.</b> Click it to color it (a 2nd click erases it).',
+      here: 'You are on square',
+      howBin: 'On the left, the picture is written in code. On the right is your drawing. Each <b>1</b> = a square to color <b>in the same place</b> in your drawing. Each <b>0</b> = a square that stays white.',
+      codeT: 'The code', drawT: 'Your drawing', legendBin: '<span><b>1</b>\u00a0= color it</span><span><b>0</b>\u00a0= leave it white</span>',
+      howNum: 'On the left, the picture is written in digits. Each digit is a color. <b>1.</b> Pick a color (for example <b>2 = red</b>). <b>2.</b> In your drawing, color every square that has that digit, <b>in the same place</b>. <b>0</b> = the square stays white.',
+      left: n => n + ' more square' + (n > 1 ? 's' : '') + ' to find.',
+      wrong: n => n + ' square' + (n > 1 ? 's' : '') + ' extra or the wrong color (circled in red).',
+      check: 'Check', next: 'Next picture', bravo: what => 'Well done! It’s ' + what + '!',
+      allDone: 'All pictures finished!', menu: 'Menu', picture: (i, n) => 'Picture ' + i + ' of ' + n,
+      code: 'Your drawing’s code', asBinary: 'Show in binary (0 and 1)', portal: '‹ Portal', cell: (c, col) => 'Square ' + c + (col ? ', ' + col : '')
+    }
+  };
+
+  /* ---------- class, language, color from the portal link ---------- */
+  const m = location.hash.match(/^#((ce|cm)([12])(?:-([1-4]))?|club)$/i);
+  const classId = m ? m[1].toLowerCase() : '';
+  const levelId = m && m[2] ? (m[2] + m[3]).toLowerCase() : '';
+  const intl = (typeof SECTION_INTERNATIONALE !== 'undefined' ? SECTION_INTERNATIONALE : ['ce1-1', 'ce2-1', 'cm1-1', 'cm2-1']).map(x => String(x).toLowerCase());
+  const store = { get(k){ try{ return localStorage.getItem('pixel-' + k); }catch(e){ return null; } }, set(k, v){ try{ localStorage.setItem('pixel-' + k, v); }catch(e){} } };
+  let lang = classId ? (intl.includes(classId) ? 'en' : 'fr') : (store.get('lang') || 'fr');
+  let level = (levelId === 'cm1' || levelId === 'cm2' || classId === 'club') ? 2 : (levelId ? 1 : Number(store.get('level') || 1));
+  let accent = '#B08CFF';
+  if(typeof NIVEAUX !== 'undefined'){ const nv = NIVEAUX.find(x => x.id === levelId); if(nv) accent = nv.couleur; }
+  if(classId === 'club' && typeof CLUB !== 'undefined') accent = CLUB.couleur;
+  const rgba = (hex, a) => { const v = parseInt(hex.replace('#', ''), 16); return 'rgba(' + (v >> 16 & 255) + ',' + (v >> 8 & 255) + ',' + (v & 255) + ',' + a + ')'; };
+  document.documentElement.style.setProperty('--acc', accent);
+  document.documentElement.style.setProperty('--accg', rgba(accent, .35));
+  if(classId) document.getElementById('portal').href = '../index.html#' + classId;
+
+  const app = document.getElementById('app');
+  const t = () => TX[lang];
+  const STEPS = [
+    { id: 'coord3', fr: '3 images avec les coordonnées', en: '3 pictures with coordinates' },
+    { id: 'coord5', fr: 'les 5 images avec les coordonnées', en: 'all 5 coordinate pictures' },
+    { id: 'studio', fr: 'un dessin de 20 cases ou plus dans l’atelier', en: 'a drawing of 20+ squares in the studio' },
+    { id: 'bin3',   fr: '3 images en code binaire', en: '3 binary pictures' },
+    { id: 'bin5',   fr: 'les 5 images en code binaire', en: 'all 5 binary pictures' },
+    { id: 'num5',   fr: 'les 5 images en code couleur', en: 'all 5 color-code pictures' }
+  ];
+  const L = window.LabOutils;
+  const award = id => { if(L) L.award('pixel', STEPS, id, lang); };
+  const VOICE = '.lead, .tip, .todo li';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LET = 'ABCDEFGHIJKL';
+  const coordName = (r, c) => LET[c] + (r + 1);
+
+  let screen = 'menu';
+  function show(name, html){
+    screen = name; app.innerHTML = html;
+    if(L) L.voice(app, VOICE, lang);
+    document.getElementById('menuBtn').hidden = name === 'menu';
+    document.getElementById('portal').textContent = t().portal;
+    document.documentElement.lang = lang; document.title = t().title;
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; store.set('lang', lang); if(screen === 'play') draw(); else if(screen === 'studio') studio(); else menu(); }));
+  document.getElementById('menuBtn').addEventListener('click', menu);
+
+  /* ---------- progress ---------- */
+  const doneSet = mode => { try{ return new Set(JSON.parse(store.get('done-' + mode) || '[]')); }catch(e){ return new Set(); } };
+  const markDone = (mode, i) => { const s = doneSet(mode); s.add(i); store.set('done-' + mode, JSON.stringify([...s])); };
+
+  /* ---------- menu ---------- */
+  function menu(){
+    const card = (go, em, title, desc, total) => '<button type="button" class="card" data-go="' + go + '"><span class="em">' + em + '</span><span class="t">' + title + '</span><span class="d">' + desc + '</span>' +
+      (total ? '<span class="rec">' + t().done(doneSet(go).size, total) + '</span>' : '') + '</button>';
+    show('menu', '<h1>' + t().title + '</h1><p class="lead">' + t().lead + '</p>' + (L ? L.badge('pixel', STEPS, lang) : '') +
+      '<div class="levels"><div class="seg" role="group" aria-label="' + t().levels + '">' +
+        '<button type="button" data-level="1" aria-pressed="' + (level === 1) + '">' + t().lvl1 + '</button>' +
+        '<button type="button" data-level="2" aria-pressed="' + (level === 2) + '">' + t().lvl2 + '</button></div></div>' +
+      '<div class="cards">' +
+        (level === 1 ? card('coord', '📍', t().coord, t().coordD, COORD.length)
+                     : card('bin', '🔢', t().bin, t().binD, BIN.length) + card('num', '🎨', t().num, t().numD, NUM.length)) +
+        card('studio', '🖌️', t().studio, t().studioD, 0) +
+      '</div>');
+    app.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => { level = Number(b.dataset.level); store.set('level', level); menu(); }));
+    app.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => b.dataset.go === 'studio' ? studio() : startMode(b.dataset.go)));
+  }
+
+  /* ---------- a paintable grid ---------- */
+  // opts: size, labels (letters + numbers), codes (array of strings shown before each row), onPaint(r, c) -> new key
+  function gridHTML(state, opts){
+    const n = opts.size;
+    const cell = opts.cell || 'clamp(30px, 6vw, 46px)';
+    const cols = (opts.codes ? 'auto ' : '') + (opts.labels ? 'auto ' : '') + 'repeat(' + n + ', var(--cell))';
+    let h = '<div class="gridwrap" id="grid" style="--cell:' + cell + ';grid-template-columns:' + cols + '">';
+    if(opts.labels){ if(opts.codes) h += '<span></span>'; h += '<span></span>'; for(let c = 0; c < n; c++) h += '<span class="lab" data-col="' + c + '">' + LET[c] + '</span>'; }
+    for(let r = 0; r < n; r++){
+      if(opts.codes) h += '<span class="code">' + esc(opts.codes[r]) + '</span>';
+      if(opts.labels) h += '<span class="lab" data-row="' + r + '">' + (r + 1) + '</span>';
+      for(let c = 0; c < n; c++){
+        const k = state[r][c];
+        h += '<button type="button" class="px" data-r="' + r + '" data-c="' + c + '" style="background:' + byK[k].hex + '" aria-label="' + t().cell(coordName(r, c), k !== '.' ? byK[k][lang] : '') + '"></button>';
+      }
+    }
+    return h + '</div>';
+  }
+  function wireGrid(state, nextKey, after){
+    const grid = document.getElementById('grid');
+    let painting = false, paintKey = null;
+    const paint = btn => {
+      const r = Number(btn.dataset.r), c = Number(btn.dataset.c);
+      if(state[r][c] === paintKey) return;
+      state[r][c] = paintKey;
+      btn.style.background = byK[paintKey].hex; btn.classList.remove('bad');
+      btn.setAttribute('aria-label', t().cell(coordName(r, c), paintKey !== '.' ? byK[paintKey][lang] : ''));
+      after(r, c);
+    };
+    grid.addEventListener('pointerdown', e => {
+      const btn = e.target.closest('.px'); if(!btn) return;
+      e.preventDefault();
+      painting = true; paintKey = nextKey(state[Number(btn.dataset.r)][Number(btn.dataset.c)]);
+      paint(btn);
+    });
+    grid.addEventListener('pointerover', e => { if(!painting) return; const btn = e.target.closest('.px'); if(btn) paint(btn); });
+    window.addEventListener('pointerup', () => { painting = false; });
+    grid.addEventListener('keydown', e => {
+      if(e.key !== 'Enter' && e.key !== ' ') return;
+      const btn = e.target.closest('.px'); if(!btn) return;
+      e.preventDefault(); paintKey = nextKey(state[Number(btn.dataset.r)][Number(btn.dataset.c)]); paint(btn);
+    });
+  }
+  function codeGridHTML(rows, cell, isBin){
+    let h = '<div class="gridwrap" id="codegrid" style="--cell:' + cell + ';grid-template-columns:repeat(' + rows.length + ', var(--cell))">';
+    rows.forEach((row, r) => row.split('').forEach((d, c) => {
+      h += '<span class="dg ' + (isBin ? (d === '1' ? 'on' : '') : (d !== '0' ? 'num' : '')) + '" data-r="' + r + '" data-c="' + c + '">' + d + '</span>';
+    }));
+    return h + '</div>';
+  }
+  // pointing at a square lights up the same square in the other grid, and its letter and number
+  function wireHighlight(){
+    const clear = () => app.querySelectorAll('.hl').forEach(x => x.classList.remove('hl'));
+    const light = (r, c) => {
+      clear();
+      app.querySelectorAll('[data-r="' + r + '"][data-c="' + c + '"]').forEach(x => x.classList.add('hl'));
+      const lc = app.querySelector('.lab[data-col="' + c + '"]'), lr = app.querySelector('.lab[data-row="' + r + '"]');
+      if(lc) lc.classList.add('hl'); if(lr) lr.classList.add('hl');
+      const here = document.getElementById('here'); if(here) here.innerHTML = TX[lang].here + '\u00a0: <b>' + coordName(r, c) + '</b>';
+    };
+    ['grid', 'codegrid'].forEach(id => {
+      const g = document.getElementById(id); if(!g) return;
+      g.addEventListener('pointerover', e => { const x = e.target.closest('[data-r]'); if(x) light(Number(x.dataset.r), Number(x.dataset.c)); });
+      g.addEventListener('focusin', e => { const x = e.target.closest('[data-r]'); if(x) light(Number(x.dataset.r), Number(x.dataset.c)); });
+      g.addEventListener('pointerleave', clear);
+    });
+  }
+  const blank = n => Array.from({ length: n }, () => Array(n).fill('.'));
+  function swatches(keys, selected, withDigits){
+    return '<div class="palette" role="group" aria-label="' + t().pick + '">' + keys.map(k => {
+      const c = byK[k];
+      const label = k === '.' ? (withDigits ? (lang === 'fr' ? 'blanc (gomme)' : 'white (eraser)') : t().erase) : c[lang];
+      return '<button type="button" class="sw" data-k="' + k + '" aria-pressed="' + (k === selected) + '"><i style="background:' + c.hex + '"></i>' + (withDigits ? '<b>' + c.d + '</b>\u00a0= ' : '') + esc(label) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------- guided pictures ---------- */
+  let P = null;
+  const SETS = { coord: COORD, bin: BIN, num: NUM };
+  function target(mode, pic){
+    if(mode === 'coord') return pic.rows.map(row => row.split(''));
+    if(mode === 'bin') return pic.rows.map(row => row.split('').map(ch => ch === '1' ? 'k' : '.'));
+    return pic.rows.map(row => row.split('').map(ch => byD[Number(ch)].k));
+  }
+  function startMode(mode){
+    const done = doneSet(mode), list = SETS[mode];
+    let i = list.findIndex((_, k) => !done.has(k)); if(i < 0) i = 0;
+    P = { mode, i, state: blank(8), sel: null, solved: false };
+    setupPicture();
+  }
+  function setupPicture(){
+    const pic = SETS[P.mode][P.i];
+    P.target = target(P.mode, pic);
+    P.state = blank(8); P.solved = false;
+    const used = [...new Set(P.target.flat().filter(k => k !== '.'))];
+    P.colors = P.mode === 'bin' ? ['k'] : used.sort((a, b) => byK[a].d - byK[b].d);
+    P.sel = P.colors[0];
+    draw();
+  }
+  function counts(){
+    let missing = 0, wrong = 0;
+    for(let r = 0; r < 8; r++) for(let c = 0; c < 8; c++){
+      const s = P.state[r][c], g = P.target[r][c];
+      if(g !== '.' && s !== g) missing++;
+      if(s !== '.' && s !== g) wrong++;
+    }
+    return { missing, wrong };
+  }
+  function todoHTML(){
+    if(P.mode !== 'coord') return '';
+    const groups = P.colors.map(k => {
+      const cells = [];
+      for(let r = 0; r < 8; r++) for(let c = 0; c < 8; c++) if(P.target[r][c] === k) cells.push([r, c]);
+      return '<li><i style="background:' + byK[k].hex + '"></i><span><b>' + esc(byK[k][lang]) + '</b>\u00a0: ' +
+        cells.map(([r, c]) => '<span class="c' + (P.state[r][c] === k ? ' done' : '') + '" data-cell="' + r + '-' + c + '">' + coordName(r, c) + '</span>').join(' ') + '</span></li>';
+    }).join('');
+    return '<div class="panel"><h3>' + t().toDo + '</h3><ul class="todo">' + groups + '</ul></div>';
+  }
+  function draw(){
+    const pic = SETS[P.mode][P.i], list = SETS[P.mode];
+    const coord = P.mode === 'coord';
+    const how = coord ? t().howCoord : P.mode === 'bin' ? t().howBin : t().howNum;
+    const dots = '<div class="dots">' + list.map((_, k) => '<span class="dot' + (doneSet(P.mode).has(k) ? ' ok' : k === P.i ? ' cur' : '') + '"></span>').join('') + '</div>';
+    const top = '<div class="top">' + dots + '<span class="count">' + t().picture(P.i + 1, list.length) + '</span></div>';
+    const palette = P.mode === 'bin' ? '<div class="panel"><div class="legend">' + t().legendBin + '</div></div>'
+      : '<div class="panel"><h3>' + t().pick + '</h3>' + swatches(P.colors.concat(['.']), P.sel, P.mode === 'num') + '</div>';
+    const statusPanel = '<div class="panel"><div class="state" id="state" aria-live="polite"></div><div class="btns">' +
+      '<button type="button" class="btn small" id="ck">' + t().check + '</button><button type="button" class="btn small" id="clr">' + t().clear + '</button></div></div>';
+    if(coord){
+      show('play', top + '<div class="layout"><div class="board">' + gridHTML(P.state, { size: 8, labels: true }) +
+        '<p class="here" id="here" aria-live="off"></p></div>' +
+        '<div class="side"><p class="tip" style="margin:0">' + how + '</p>' + palette + todoHTML() + statusPanel + '</div></div>');
+    } else {
+      const cell = 'clamp(26px, 4.4vw, 42px)';
+      show('play', top + '<div class="single"><p class="tip" style="margin:0">' + how + '</p>' +
+        '<div class="board"><div class="duo">' +
+          '<div><p class="gtitle">' + t().codeT + '</p>' + codeGridHTML(pic.rows, cell, P.mode === 'bin') + '</div>' +
+          '<div><p class="gtitle">' + t().drawT + '</p>' + gridHTML(P.state, { size: 8, cell }) + '</div>' +
+        '</div></div>' + palette + statusPanel + '</div>');
+    }
+    app.querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => {
+      P.sel = b.dataset.k; app.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+    wireGrid(P.state, cur => P.mode === 'bin' ? (cur === 'k' ? '.' : 'k') : (cur === P.sel ? '.' : P.sel), (r, c) => {
+      const tag = app.querySelector('[data-cell="' + r + '-' + c + '"]'); if(tag) tag.classList.toggle('done', P.state[r][c] === P.target[r][c]);
+      status(false);
+    });
+    wireHighlight();
+    document.getElementById('ck').addEventListener('click', () => status(true));
+    document.getElementById('clr').addEventListener('click', () => { P.state = blank(8); draw(); });
+    status(false);
+  }
+  function status(showErrors){
+    const el = document.getElementById('state'); if(!el) return;
+    const { missing, wrong } = counts();
+    app.querySelectorAll('.px.bad').forEach(b => b.classList.remove('bad'));
+    if(!missing && !wrong){
+      if(!P.solved){ P.solved = true; markDone(P.mode, P.i); const nd = doneSet(P.mode).size;
+        if(P.mode === 'coord'){ if(nd >= 3) award('coord3'); if(nd >= 5) award('coord5'); }
+        if(P.mode === 'bin'){ if(nd >= 3) award('bin3'); if(nd >= 5) award('bin5'); }
+        if(P.mode === 'num' && nd >= 5) award('num5'); const d = app.querySelectorAll('.dots .dot')[P.i]; if(d){ d.classList.remove('cur'); d.classList.add('ok'); } }
+      const list = SETS[P.mode], all = doneSet(P.mode).size >= list.length;
+      el.className = 'state ok';
+      el.innerHTML = t().bravo(SETS[P.mode][P.i][lang]) + (all ? '<span class="sub">🏆 ' + t().allDone + '</span>' : '');
+      const btns = el.nextElementSibling;
+      btns.innerHTML = '<button type="button" class="btn primary small" id="nx">' + (P.i < list.length - 1 ? t().next : t().menu) + '</button>';
+      document.getElementById('nx').addEventListener('click', () => { if(P.i < list.length - 1){ P.i++; setupPicture(); } else menu(); });
+      return;
+    }
+    el.className = 'state';
+    let html = missing ? t().left(missing) : '';
+    if(showErrors && wrong){
+      html += '<span class="sub">' + t().wrong(wrong) + '</span>';
+      for(let r = 0; r < 8; r++) for(let c = 0; c < 8; c++) if(P.state[r][c] !== '.' && P.state[r][c] !== P.target[r][c]) app.querySelector('.px[data-r="' + r + '"][data-c="' + c + '"]').classList.add('bad');
+    }
+    el.innerHTML = html;
+  }
+
+  /* ---------- free studio (12 × 12) ---------- */
+  const SN = 12;
+  function loadStudio(){ try{ const s = JSON.parse(store.get('studio') || 'null'); if(Array.isArray(s) && s.length === SN) return s; }catch(e){} return blank(SN); }
+  let ST = null, stSel = 'k', stBinary = false;
+  function codeText(){
+    return ST.map(row => row.map(k => stBinary ? (k === '.' ? 0 : 1) : byK[k].d).join('')).join('\n');
+  }
+  function studio(){
+    if(!ST) ST = loadStudio();
+    show('studio', '<div class="layout"><div class="board">' + gridHTML(ST, { size: SN, cell: 'clamp(22px, 4.2vw, 36px)' }) + '</div>' +
+      '<div class="side"><p class="tip" style="margin:0">' + t().studioD + '</p>' +
+        '<div class="panel"><h3>' + t().pick + '</h3>' + swatches(['k', 'r', 'o', 'y', 'g', 'b', 'p', 'n', '.'], stSel, true) + '</div>' +
+        '<div class="panel"><h3>' + t().code + '</h3>' +
+          '<label class="toggle"><input type="checkbox" id="bin"' + (stBinary ? ' checked' : '') + '> ' + t().asBinary + '</label>' +
+          '<div class="codebox" id="codebox" style="margin-top:10px">' + codeText() + '</div></div>' +
+        '<div class="btns"><button type="button" class="btn small" id="clr">' + t().clear + '</button></div>' +
+      '</div></div>');
+    app.querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => { stSel = b.dataset.k; app.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }));
+    wireGrid(ST, cur => cur === stSel ? '.' : stSel, () => { document.getElementById('codebox').textContent = codeText(); store.set('studio', JSON.stringify(ST)); if(ST.flat().filter(k => k !== '.').length >= 20) award('studio'); });
+    document.getElementById('bin').addEventListener('change', e => { stBinary = e.target.checked; document.getElementById('codebox').textContent = codeText(); });
+    document.getElementById('clr').addEventListener('click', () => { ST = blank(SN); store.set('studio', JSON.stringify(ST)); studio(); });
+  }
+
+  menu();
+})();
+</script>
+</body>
+</html>

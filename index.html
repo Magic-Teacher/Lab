@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Le Lab de Monsieur Tomasi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0918'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%234FE3E8' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23B08CFF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Space+Mono&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+  --bg:#0B0918; --card:#15122B; --ink:#F1ECFF; --soft:#C9C1EC;
+  --violet:#B08CFF; --cyan:#4FE3E8;
+  --font:'Andika','Trebuchet MS',system-ui,sans-serif;
+  --magic:'Uncial Antiqua','Papyrus',Georgia,serif;
+  --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:4px;border-radius:8px}
+
+/* faint magic circles on the floor */
+.floor{position:fixed;inset:0;pointer-events:none;z-index:0}
+.floor span{position:absolute;left:50%;border-radius:50%}
+.floor .a{top:22vh;width:1040px;height:1040px;margin-left:-520px;border:1px solid rgba(176,140,255,.14)}
+.floor .b{top:calc(22vh + 80px);width:880px;height:880px;margin-left:-440px;border:1px dashed rgba(79,227,232,.12)}
+
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:32px 20px 64px}
+
+/* top bar on inner pages */
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;margin-bottom:28px}
+.back,.gamesbtn{font-weight:700;font-size:.95rem;text-decoration:none;border-radius:999px;padding:8px 18px;min-height:44px;display:inline-flex;align-items:center}
+.back{color:var(--ink);border:1.5px solid rgba(241,236,255,.35)}
+.back:hover{border-color:var(--ink)}
+.brand{font-family:var(--magic);font-size:clamp(18px,3vw,26px);color:var(--ink);text-decoration:none;margin-right:auto;text-shadow:0 0 14px rgba(79,227,232,.4)}
+.gamesbtn{color:var(--ink);border:1.5px solid var(--violet);box-shadow:0 0 16px rgba(176,140,255,.35)}
+.gamesbtn:hover{box-shadow:0 0 24px rgba(176,140,255,.6)}
+button.gamesbtn{font:inherit;font-weight:700;font-size:.95rem;background:transparent;cursor:pointer}
+.lang{display:inline-flex;border:1.5px solid rgba(241,236,255,.35);border-radius:999px;overflow:hidden}
+.lang button{font:inherit;font-size:.9rem;font-weight:700;background:transparent;color:var(--soft);border:0;padding:8px 14px;min-height:42px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.topright{display:flex;justify-content:flex-end}
+
+/* headings */
+.hero{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;margin:12px 0 40px}
+.hero h1{margin:0;font-family:var(--magic);font-weight:400;font-size:clamp(36px,6.5vw,60px);line-height:1.1;text-shadow:0 0 20px rgba(79,227,232,.45),0 0 44px rgba(176,140,255,.35)}
+.hero p{margin:0;font-size:22px;color:var(--soft)}
+.hero .lvl{font-size:clamp(48px,9vw,80px);color:var(--c)}
+
+/* portals */
+.portals{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(18px,3vw,36px)}
+.row2{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(24px,5vw,56px);margin-top:48px}
+.portal{--s:min(230px,40vw);position:relative;flex:none;width:var(--s);height:var(--s);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:var(--ink);transition:transform .25s ease}
+.portal:hover,.portal:focus-visible{transform:scale(1.05)}
+.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ring .spin{transform-origin:115px 115px;animation:spin 60s linear infinite}
+.ring .spin.rev{animation:spinback 70s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinback{to{transform:rotate(-360deg)}}
+.pname{position:relative;font-family:var(--magic);font-size:calc(var(--s) * .22);line-height:1;color:var(--c)}
+.psmall{position:relative;font-size:15px;color:var(--soft)}
+.portal.cls{--s:min(205px,40vw)}
+.portal.cls .pname{font-size:calc(var(--s) * .19)}
+.portal.club{--s:min(190px,40vw)}
+.portal.club .pname{font-size:calc(var(--s) * .17);text-align:center;color:#F6E7C1}
+.portal.club.long .pname{font-size:calc(var(--s) * .13)}
+.portal.game{--s:min(250px,42vw)}
+.portal.game .pname{font-size:calc(var(--s) * .15)}
+.portal.game.long .pname{font-size:calc(var(--s) * .12);max-width:66%;text-align:center;line-height:1.1}
+.prohead{display:flex;align-items:center;gap:12px;color:var(--p);text-shadow:0 0 14px var(--pg)}
+.prohead .psym{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--p);display:inline-grid;place-items:center;font-family:var(--mono);font-size:20px;text-shadow:none}
+.prozone{margin-top:10px;padding:18px;border-radius:22px;background:var(--pbg);border:2px solid var(--pb);box-shadow:0 0 32px var(--ps),inset 0 0 40px var(--pi)}
+.zone{margin-top:18px;padding:18px;border-radius:22px;background:var(--zbg);border:1.5px solid var(--zb);box-shadow:0 0 28px var(--zs),inset 0 0 40px var(--zi)}
+h2 + .zone{margin-top:6px}
+.grp{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-weight:700;font-size:1.05rem;color:var(--z)}
+.sym{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 9px;border-radius:999px;border:1.5px solid var(--z);background:var(--zbg2);font-family:var(--mono);font-size:14px;line-height:1;color:var(--z)}
+.zone .tile{border-color:rgba(241,236,255,.14)}
+.zone .tile .ico{border-color:rgba(241,236,255,.45);box-shadow:0 0 12px rgba(241,236,255,.08),inset 0 0 10px rgba(241,236,255,.08)}
+.zone .tile:hover,.zone .tile:focus-visible{border-color:var(--c);box-shadow:0 0 22px var(--g)}
+.zone .tile:hover .ico,.zone .tile:focus-visible .ico{border-color:var(--c)}
+
+/* the games archway */
+.arch{position:relative;flex:0 1 460px;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:16px;padding:0 24px 30px;border-radius:230px 230px 18px 18px;border:3px solid var(--violet);box-shadow:0 0 36px rgba(176,140,255,.45),inset 0 0 60px rgba(79,227,232,.22);background-image:radial-gradient(ellipse at 50% 72%,rgba(79,227,232,.26) 0%,rgba(176,140,255,.16) 42%,rgba(11,9,24,0) 76%);text-decoration:none;color:var(--ink);transition:box-shadow .25s ease}
+.arch:hover,.arch:focus-visible{box-shadow:0 0 56px rgba(176,140,255,.7),inset 0 0 70px rgba(79,227,232,.32)}
+.arch .aname{font-family:var(--magic);font-size:clamp(30px,5vw,40px);line-height:1}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.chip{padding:7px 16px;border-radius:999px;border:1.5px solid var(--c);font-family:var(--mono);font-size:14px;color:var(--ink)}
+
+/* class page */
+.classhead{display:flex;align-items:center;gap:22px;margin:0 0 8px;flex-wrap:wrap}
+.badge{position:relative;flex:none;width:110px;height:110px;display:flex;align-items:center;justify-content:center}
+.badge .num{position:relative;font-family:var(--magic);font-size:44px;line-height:1;color:var(--c)}
+.cname{margin:0;font-family:var(--magic);font-weight:400;font-size:clamp(40px,7vw,60px);line-height:1;color:var(--c);text-shadow:0 0 18px var(--g)}
+.cus{margin:6px 0 0;color:var(--soft)}
+h2{margin:34px 0 14px;font-family:var(--magic);font-weight:400;font-size:30px;line-height:1.1;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tile{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;min-height:88px;padding:14px 16px;border-radius:16px;background:var(--card);border:1.5px solid var(--g);text-decoration:none;color:var(--ink);transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease}
+.tile:hover,.tile:focus-visible{border-color:var(--c);box-shadow:0 0 22px var(--g);transform:translateY(-2px)}
+.ico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:27px;line-height:1;border:2px solid var(--c);box-shadow:0 0 12px var(--g),inset 0 0 10px var(--g)}
+.tile.mine .ico{border-style:dashed}
+.txt{display:flex;flex-direction:column;gap:3px}
+.t{font-weight:700;font-size:1.1rem;line-height:1.2}
+.d{font-size:.93rem;line-height:1.3;color:var(--soft)}
+.empty{font-family:var(--magic);font-size:22px;color:var(--soft);margin:4px 0 0}
+.hint{text-align:center;color:var(--soft);margin:36px 0 0;font-size:.98rem}
+
+@media (max-width:600px){
+  .wrap{padding:20px 14px 48px}
+  .hero p{font-size:19px}
+  .psmall{font-size:13px}
+  .zone{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+/* class header: name + "J'ai fini !" */
+.classhead .who{flex:1 1 auto}
+.finbtn{font:inherit;font-weight:700;font-size:1rem;color:var(--ink);background:var(--card);border:2px solid var(--c);border-radius:999px;padding:10px 20px;min-height:48px;cursor:pointer;box-shadow:0 0 16px var(--g)}
+.finbtn:hover,.finbtn[aria-expanded="true"]{background:var(--c);color:var(--bg)}
+/* mission banner */
+.mission{margin:18px 0 6px;padding:18px 20px;border-radius:20px;background:var(--card);border:2px solid var(--c);box-shadow:0 0 30px var(--g),inset 0 0 30px var(--g2)}
+.mission h2{margin:0 0 10px;font-size:26px;color:var(--c)}
+.mission ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mission li{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:1.2rem;font-weight:700;line-height:1.35}
+.mission li .mtext{flex:1 1 260px}
+.mbtn{display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;border-radius:999px;background:var(--c);color:var(--bg);font-weight:700;text-decoration:none}
+.mbtn:hover{filter:brightness(1.1)}
+/* bonus panel */
+.finpanel{margin:14px 0 4px;padding:18px;border-radius:22px;border:1.5px dashed var(--c);background:var(--g2)}
+.finpanel h2{margin:0 0 12px;font-size:24px;color:var(--c)}
+/* tiles with read-aloud */
+.tilewrap{position:relative}
+.tilewrap .tile{height:100%}
+.tilewrap.can-say .tile{padding-right:52px}
+.say{position:absolute;top:50%;right:10px;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(241,236,255,.35);background:var(--bg);color:var(--ink);font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.say:hover{border-color:var(--ink)}
+.mission .say{position:static;transform:none;flex:none}
+/* website icons */
+.ico.fav{background:#F4F2FF}
+.ico img{width:30px;height:30px;object-fit:contain;border-radius:6px}
+/* home footer link */
+.homelinks{text-align:center;margin:40px 0 0}
+.homelinks a{color:var(--soft);font-weight:700;text-decoration:none;border-bottom:1.5px dashed rgba(201,193,236,.5);padding-bottom:2px}
+.homelinks a:hover{color:var(--ink)}
+/* rules page */
+.rules{list-style:none;margin:0 auto;padding:0;max-width:820px;display:grid;gap:14px}
+.rules li{display:flex;align-items:center;gap:18px;padding:16px 20px;border-radius:18px;background:var(--card);border:1.5px solid rgba(176,140,255,.35);font-size:1.25rem;line-height:1.4}
+.rules .ri{font-size:34px;flex:none}
+/* teacher corner */
+.prof h2{margin-top:30px}
+.plist{display:flex;flex-wrap:wrap;gap:10px}
+.plist a{display:inline-flex;align-items:center;min-height:42px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(241,236,255,.35);color:var(--ink);text-decoration:none;font-weight:700}
+.plist a:hover{border-color:var(--ink)}
+.ptable{width:100%;border-collapse:collapse;font-size:.95rem}
+.ptable td{padding:7px 10px;border-bottom:1px solid rgba(241,236,255,.1);vertical-align:top}
+.ptable td:first-child{font-weight:700;white-space:nowrap}
+.ptable code{font-family:var(--mono);font-size:.85rem;color:var(--soft);word-break:break-all}
+.pbtn{font:inherit;font-weight:700;color:var(--bg);background:var(--cyan);border:0;border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer}
+.copy{font:inherit;font-size:.85rem;color:var(--ink);background:transparent;border:1.5px solid rgba(241,236,255,.35);border-radius:999px;padding:4px 12px;cursor:pointer}
+.ok{color:#6FEA9E;font-weight:700}.ko{color:#FF6B6B;font-weight:700}.wait{color:var(--soft)}
+.note{color:var(--soft);font-size:.95rem;max-width:70ch}
+/* projector screen */
+.ecran{min-height:78vh;display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3vh,34px);padding:10px 0 30px}
+.ecran .cl{font-family:var(--magic);font-size:clamp(64px,10vw,150px);line-height:1;color:var(--c);text-shadow:0 0 30px var(--g)}
+.ecran .date{color:var(--soft);font-size:clamp(20px,2.4vw,32px);margin:0}
+.ecran h2{font-size:clamp(40px,5.5vw,80px);margin:0;color:var(--ink)}
+.ecran ol{margin:0;padding-left:1.2em;display:grid;gap:clamp(10px,2vh,22px);font-size:clamp(30px,4.2vw,62px);font-weight:700;line-height:1.25}
+.ecran ol li::marker{color:var(--c)}
+.ecran .none{font-size:clamp(28px,3.4vw,48px);color:var(--soft)}
+.proj{display:inline-flex;align-items:center;min-height:34px;padding:4px 12px;border-radius:999px;border:1.5px solid rgba(241,236,255,.35);color:var(--ink);text-decoration:none;font-size:.85rem;font-weight:700}
+</style>
+</head>
+<body>
+<div class="floor" aria-hidden="true"><span class="a"></span><span class="b"></span></div>
+<div class="wrap"><main id="app"></main></div>
+<!-- All the links and settings are in liens.js -->
+<script src="liens.js"></script>
+<script>
+(function(){
+  const UI = {
+    fr: { back: '‹ Retour', changeClass: '‹ Changer de classe', games: 'Salle des jeux', choosePortal: 'Choisis ton portail', chooseClass: 'Choisis ta classe',
+          sites: 'Mes sites', ex: 'Nos exercices', noSites: 'Bientôt, des liens ici\u00a0!', noEx: 'Bientôt, des exercices ici\u00a0!',
+          gamesSub: 'Traverse un portail pour jouer', withCode: 'avec un code', clubRing: 'computer · club ·',
+          levels: 'Niveaux', classes: 'Classes', others: 'Autres sites', langLabel: 'Langue',
+          mission: 'Mission du jour', open: 'Ouvrir', done: 'J’ai fini\u00a0!', donePanel: 'Bravo\u00a0! Choisis une activité bonus',
+          rules: 'Les règles du Lab', listen: 'Écouter' },
+    en: { back: '‹ Back', changeClass: '‹ Change class', games: 'Game room', choosePortal: 'Choose your portal', chooseClass: 'Choose your class',
+          sites: 'My sites', ex: 'Our exercises', noSites: 'Links coming soon!', noEx: 'Exercises coming soon!',
+          gamesSub: 'Step through a portal to play', withCode: 'with a code', clubRing: 'computer · club ·',
+          levels: 'Levels', classes: 'Classes', others: 'Other sites', langLabel: 'Language',
+          mission: 'Today’s mission', open: 'Open', done: 'I’m done!', donePanel: 'Well done! Pick a bonus activity',
+          rules: 'Lab rules', listen: 'Listen' }
+  };
+  const app = document.getElementById('app');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const glow = (hex, a) => { const h = String(hex).replace('#',''); const n = parseInt(h.length === 3 ? h.split('').map(x => x + x).join('') : h, 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+  const isExt = u => /^https?:\/\//i.test(u);
+  const store = {
+    get(k){ try{ return localStorage.getItem('lab-' + k); }catch(e){ return null; } },
+    set(k, v){ try{ localStorage.setItem('lab-' + k, v); }catch(e){} }
+  };
+  const optional = name => { try{ return eval(name); }catch(e){ return undefined; } };
+  const CFG = {
+    missionsCsv: optional('MISSIONS_CSV') || '',
+    feuille: optional('FEUILLE_MISSIONS') || '',
+    fini: optional('FINI') || [],
+    voix: (optional('LECTURE_A_VOIX_HAUTE') || []).map(x => String(x).toLowerCase()),
+    icones: optional('ICONES_DES_SITES') !== false,
+    regles: optional('REGLES') || [],
+    prof: optional('PROF') || [],
+    gestes: optional('SECTION_GESTES') || { fr: 'Les gestes du pro', en: 'Pro moves', couleur: '#F25CFF', symbole: '↖' }
+  };
+
+  /* ---- language ---- */
+  let lang = store.get('langue') === 'en' ? 'en' : 'fr';
+  function setLang(l){ lang = l; store.set('langue', l); }
+  const title = l => (l === 'en' && LAB.titreEn) ? LAB.titreEn : LAB.titre;
+  const clubName = l => (l === 'en' && CLUB.nomEn) ? CLUB.nomEn : CLUB.nom;
+  function switcher(){
+    return '<div class="lang" role="group" aria-label="' + UI[lang].langLabel + '">' +
+      '<button type="button" data-lang="fr" aria-pressed="' + (lang === 'fr') + '">Français</button>' +
+      '<button type="button" data-lang="en" aria-pressed="' + (lang === 'en') + '">English</button></div>';
+  }
+
+  /* ---- classes ---- */
+  const intl = SECTION_INTERNATIONALE.map(x => String(x).toLowerCase());
+  const CLASSES = [];
+  NIVEAUX.forEach(nv => nv.classes.forEach(n => CLASSES.push({ id: nv.id + '-' + n, nom: nv.nom + '-' + n, n, niv: nv })));
+  const byClass = {}; CLASSES.forEach(c => byClass[c.id] = c);
+  const byLevel = {}; NIVEAUX.forEach(nv => byLevel[nv.id] = nv);
+  const classLang = c => intl.includes(c.id) ? 'en' : 'fr';
+
+  /* ---- rings ---- */
+  let ringCount = 0;
+  const TOKENS = ['{ }', '</>', '0 1', ';', '( )', '=', '+', '1 0', '[ ]', '&&'];
+  function runes(seed){ let s = '', i = seed; while(s.length < 59){ s += TOKENS[i % TOKENS.length] + ' '; i += 3; } return s.slice(0, 59); }
+  function ring(color, opt){
+    opt = opt || {};
+    const id = 'ring' + (++ringCount);
+    const unit = opt.text ? opt.text + ' ' : '';
+    const text = opt.text ? unit.repeat(Math.max(1, Math.floor((opt.black ? 54 : 59) / unit.length))).trim() : runes(opt.seed || 0);
+    if(opt.black){
+      return '<svg class="ring" viewBox="0 0 230 230" aria-hidden="true" fill="none" style="filter:drop-shadow(0 0 7px ' + glow(color, .7) + ')">' +
+        '<circle cx="115" cy="115" r="104" stroke="#000000" stroke-width="12"/>' +
+        '<circle cx="115" cy="115" r="111" stroke="' + color + '" stroke-width="2"/>' +
+        '<circle cx="115" cy="115" r="97" stroke="' + color + '" stroke-width="1.5"/>' +
+        '<circle cx="115" cy="115" r="78" stroke="' + color + '" stroke-width="1.2" stroke-dasharray="4 6"/>' +
+        '<g class="spin' + (opt.rev ? ' rev' : '') + '"><path id="' + id + '" d="M115,115 m-87,0 a87,87 0 1,1 174,0 a87,87 0 1,1 -174,0" stroke="none"/>' +
+        '<text fill="' + color + '" stroke="none" font-family="Space Mono, monospace" font-size="11" letter-spacing="3"><textPath href="#' + id + '">' + esc(text) + '</textPath></text></g></svg>';
+    }
+    return '<svg class="ring" viewBox="0 0 230 230" aria-hidden="true" fill="none" stroke="' + color + '" style="filter:drop-shadow(0 0 8px ' + color + ')">' +
+      '<circle cx="115" cy="115" r="111" stroke-width="2.5"/>' +
+      '<circle cx="115" cy="115" r="82" stroke-width="1.2" stroke-dasharray="4 6"/>' +
+      '<g class="spin' + (opt.rev ? ' rev' : '') + '"><path id="' + id + '" d="M115,115 m-97,0 a97,97 0 1,1 194,0 a97,97 0 1,1 -194,0" stroke="none"/>' +
+      '<text fill="' + color + '" stroke="none" font-family="Space Mono, monospace" font-size="12" letter-spacing="3"><textPath href="#' + id + '">' + esc(text) + '</textPath></text></g></svg>';
+  }
+  function portal(o){
+    return '<a class="portal ' + (o.cls || '') + '" href="' + esc(o.href) + '" style="--c:' + o.color + '"' +
+      (o.ext ? ' target="_blank" rel="noopener"' : '') + ' aria-label="' + esc(o.label || o.name) + '">' +
+      ring(o.color, o) + '<span class="pname">' + o.nameHtml + '</span>' +
+      (o.small ? '<span class="psmall">' + esc(o.small) + '</span>' : '') + '</a>';
+  }
+  function bar(backHref, backLabel, l, withSwitch, withGames){
+    return '<nav class="bar"><a class="back" href="' + esc(backHref) + '">' + backLabel + '</a>' +
+      '<a class="brand" href="#">' + esc(title(l)) + '</a>' +
+      (withSwitch ? switcher() : '') +
+      (withGames ? '<a class="gamesbtn" href="#jeux">' + UI[l].games + '</a>' : '') + '</nav>';
+  }
+  function archway(l){
+    return '<a class="arch" href="#jeux"><span class="aname">' + UI[l].games + '</span><span class="chips">' +
+      JEUX.map(j => '<span class="chip" style="--c:' + j.couleur + ';background:' + glow(j.couleur, .1) + '">' + esc(j.titre) + '</span>').join('') +
+      '</span></a>';
+  }
+
+  /* ---- who sees what ---- */
+  function matches(list, c){
+    return (list || []).some(x => {
+      x = String(x).toLowerCase();
+      if(c === 'club') return x === 'club';
+      return x === 'tous' || x === c.id || x === c.niv.id;
+    });
+  }
+  const visible = (l, c) => matches(l.pour, c) && !(c !== 'club' && matches(l.sauf, c));
+  const tilesFor = (section, c) => LIENS.filter(l => l.section === section && visible(l, c));
+  const canSay = c => c !== 'club' && (CFG.voix.includes(c.id) || CFG.voix.includes(c.niv.id));
+  const langOf = c => c === 'club' ? lang : classLang(c);
+  function resolve(url, c, pl){
+    url = String(url || '').replace(/\{langue\}/g, pl);
+    if(c !== 'club') url = url.replace(/\{niveau\}/g, c.niv.id);
+    return url;
+  }
+
+  function icon(l, url){
+    const emoji = esc(l.icone || '✦');
+    if(CFG.icones && l.favicon !== false && isExt(url)){
+      let host = ''; try{ host = new URL(url).hostname; }catch(e){}
+      if(host){
+        return '<span class="ico fav" aria-hidden="true"><img src="https://www.google.com/s2/favicons?domain=' + esc(host) + '&amp;sz=64" alt="" loading="lazy" data-e="' + emoji + '"></span>';
+      }
+    }
+    return '<span class="ico" aria-hidden="true">' + emoji + '</span>';
+  }
+  function tile(l, c, color, pl, say){
+    const url = resolve(l.lien, c, pl);
+    const ext = isExt(url);
+    const href = ext ? url : url + '#' + (c === 'club' ? 'club' : c.id);
+    const name = (pl === 'en' && l.titreEn) ? l.titreEn : l.titre;
+    const desc = (pl === 'en' && l.texteEn) ? l.texteEn : (l.texte || '');
+    const a = '<a class="tile' + (l.section === 'exercices' ? ' mine' : '') + '" href="' + esc(href) + '"' +
+      (ext ? ' target="_blank" rel="noopener"' : '') + ' style="--c:' + color + ';--g:' + glow(color, .4) + '">' +
+      icon(l, url) + '<span class="txt"><span class="t">' + esc(name) + '</span><span class="d">' + esc(desc) + '</span></span></a>';
+    const sayBtn = say ? '<button type="button" class="say" data-say="' + esc(name + '. ' + desc) + '" data-say-lang="' + pl + '" aria-label="' + UI[pl].listen + ' : ' + esc(name) + '">🔊</button>' : '';
+    return '<div class="tilewrap' + (say ? ' can-say' : '') + '">' + a + sayBtn + '</div>';
+  }
+
+  /* ---- Mission du jour (Google Sheet) ---- */
+  let missions = null;              // null = not loaded, [] = none
+  let missionsStatus = CFG.missionsCsv ? 'loading' : 'off';
+  function parseCSV(text){
+    const rows = []; let row = [], cell = '', q = false;
+    for(let i = 0; i < text.length; i++){
+      const ch = text[i];
+      if(q){
+        if(ch === '"'){ if(text[i + 1] === '"'){ cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if(ch === '"') q = true;
+      else if(ch === ',') { row.push(cell); cell = ''; }
+      else if(ch === '\n' || ch === '\r'){ if(ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if(cell !== '' || row.length){ row.push(cell); rows.push(row); }
+    return rows;
+  }
+  function readMissions(text){
+    const rows = parseCSV(text).filter(r => r.some(x => String(x).trim() !== ''));
+    if(!rows.length) return [];
+    const head = rows[0].map(h => String(h).trim().toLowerCase());
+    const col = names => head.findIndex(h => names.includes(h));
+    const ic = col(['classe', 'class']), im = col(['mission']), il = col(['lien', 'link', 'url']);
+    if(ic < 0 || im < 0) return [];
+    return rows.slice(1).map(r => ({
+      classe: String(r[ic] || '').trim().toLowerCase().replace(/\s+/g, '-'),
+      mission: String(r[im] || '').trim(),
+      lien: il >= 0 ? String(r[il] || '').trim() : ''
+    })).filter(m => m.classe && m.mission);
+  }
+  function missionsFor(c){
+    if(!missions || !missions.length) return [];
+    if(c === 'club') return missions.filter(m => m.classe === 'club');
+    const mine = missions.filter(m => m.classe === c.id);
+    if(mine.length) return mine;
+    const lvl = missions.filter(m => m.classe === c.niv.id);
+    if(lvl.length) return lvl;
+    return missions.filter(m => m.classe === 'tous' || m.classe === 'all');
+  }
+  function missionBanner(c, color, pl){
+    const list = missionsFor(c);
+    if(!list.length) return '';
+    const say = canSay(c);
+    return '<section class="mission" style="--c:' + color + ';--g:' + glow(color, .35) + ';--g2:' + glow(color, .08) + '">' +
+      '<h2>' + UI[pl].mission + '</h2><ul>' +
+      list.map(m => {
+        const url = m.lien ? resolve(m.lien, c, pl) : '';
+        const ext = isExt(url);
+        return '<li><span class="mtext">' + esc(m.mission) + '</span>' +
+          (say ? '<button type="button" class="say" data-say="' + esc(m.mission) + '" data-say-lang="' + pl + '" aria-label="' + UI[pl].listen + '">🔊</button>' : '') +
+          (url ? '<a class="mbtn" href="' + esc(ext ? url : url + '#' + (c === 'club' ? 'club' : c.id)) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + UI[pl].open + '</a>' : '') +
+          '</li>';
+      }).join('') + '</ul></section>';
+  }
+  function loadMissions(){
+    if(!CFG.missionsCsv) return;
+    const cached = store.get('missions');
+    if(cached){ missions = readMissions(cached); }
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = setTimeout(() => ctrl && ctrl.abort(), 10000);
+    fetch(CFG.missionsCsv, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(t => { missions = readMissions(t); missionsStatus = 'ok'; store.set('missions', t); })
+      .catch(() => { missionsStatus = 'error'; if(!missions) missions = []; })
+      .finally(() => { clearTimeout(timer); refreshIfNeeded(); });
+  }
+
+  /* ---- page sections ---- */
+  function sections(c, color, pl){
+    const sites = tilesFor('sites', c), ex = tilesFor('exercices', c), gestes = tilesFor('gestes', c);
+    const say = canSay(c);
+    const G = CFG.gestes, gc = G.couleur || '#F25CFF';
+    const proSection = gestes.length ?
+      '<h2 class="prohead" style="--p:' + gc + ';--pg:' + glow(gc, .45) + '"><span class="psym" aria-hidden="true">' + esc(G.symbole || '↖') + '</span>' + esc(pl === 'en' ? (G.en || G.fr) : G.fr) + '</h2>' +
+      '<div class="prozone" style="--pbg:' + glow(gc, .08) + ';--pb:' + glow(gc, .7) + ';--ps:' + glow(gc, .22) + ';--pi:' + glow(gc, .06) + '"><div class="tiles">' +
+      gestes.map(l => tile(l, c, gc, pl, say)).join('') + '</div></div>' : '';
+    const key = g => String(g || '').toLowerCase();
+    const groups = GROUPES.map(g => ({ nom: pl === 'en' ? (g.en || g.fr) : g.fr, couleur: g.couleur || '#D9DDF2', symbole: g.symbole || '•',
+                                       items: sites.filter(l => key(l.groupe) === key(g.fr)) }));
+    const other = sites.filter(l => !GROUPES.some(g => key(g.fr) === key(l.groupe)));
+    if(other.length) groups.push({ nom: UI[pl].others, couleur: '#D9DDF2', symbole: '•', items: other });
+    const block = (items, col) => '<div class="tiles">' + items.map(l => tile(l, c, col, pl, say)).join('') + '</div>';
+    const zone = g => '<section class="zone" style="--z:' + g.couleur + ';--zb:' + glow(g.couleur, .5) + ';--zbg:' + glow(g.couleur, .07) +
+      ';--zbg2:' + glow(g.couleur, .1) + ';--zs:' + glow(g.couleur, .14) + ';--zi:' + glow(g.couleur, .05) + '">' +
+      '<h3 class="grp"><span class="sym" aria-hidden="true">' + esc(g.symbole) + '</span>' + esc(g.nom) + '</h3>' + block(g.items, g.couleur) + '</section>';
+    return '<h2>' + UI[pl].sites + '</h2>' +
+      (sites.length ? groups.filter(g => g.items.length).map(zone).join('') : '<p class="empty">' + UI[pl].noSites + '</p>') +
+      proSection +
+      '<h2>' + UI[pl].ex + '</h2>' +
+      (ex.length ? block(ex, color) : '<p class="empty">' + UI[pl].noEx + '</p>');
+  }
+  function finSection(c, color, pl){
+    const items = CFG.fini.filter(l => visible(l, c));
+    if(!items.length) return { button: '', panel: '' };
+    return {
+      button: '<button type="button" class="finbtn" data-fin aria-expanded="false" aria-controls="finpanel">🏁 ' + UI[pl].done + '</button>',
+      panel: '<section class="finpanel" id="finpanel" hidden style="--c:' + color + ';--g2:' + glow(color, .06) + '"><h2>' + UI[pl].donePanel + '</h2>' +
+             '<div class="tiles">' + items.map(l => tile(l, c, color, pl, canSay(c))).join('') + '</div></section>'
+    };
+  }
+
+  /* ---- pages ---- */
+  function setPage(l, name){ document.documentElement.lang = l; document.title = name ? name + ' – ' + title(l) : title(l); }
+  function home(){
+    const l = lang; setPage(l);
+    app.innerHTML =
+      '<div class="topright">' + switcher() + '</div>' +
+      '<header class="hero"><h1>' + esc(title(l)) + '</h1><p>' + UI[l].choosePortal + '</p></header>' +
+      '<nav class="portals" aria-label="' + UI[l].levels + '">' +
+        NIVEAUX.map((nv, i) => portal({ href: '#' + nv.id, color: nv.couleur, nameHtml: esc(nv.nom), name: nv.nom, small: nv.us, label: nv.nom + ', ' + nv.us, seed: i * 2, rev: i % 2 === 1 })).join('') +
+      '</nav>' +
+      '<div class="row2">' +
+        portal({ cls: 'club' + (clubName(l).length > 9 ? ' long' : ''), href: '#club', color: CLUB.couleur, nameHtml: esc(clubName(l)).replace(' ', '<br>'), name: clubName(l), text: UI[l].clubRing, black: CLUB.ceintureNoire }) +
+        archway(l) +
+      '</div>' +
+      (CFG.regles.length ? '<p class="homelinks"><a href="#regles">📜 ' + UI[l].rules + '</a></p>' : '');
+  }
+  function level(nv){
+    const l = lang; setPage(l, nv.nom);
+    app.innerHTML = bar('#', UI[l].back, l, true, true) +
+      '<header class="hero" style="--c:' + nv.couleur + '"><h1 class="lvl">' + esc(nv.nom) + '</h1><p>' + UI[l].chooseClass + '</p></header>' +
+      '<nav class="portals" aria-label="' + UI[l].classes + ' ' + esc(nv.nom) + '">' +
+        CLASSES.filter(c => c.niv === nv).map((c, i) => portal({ cls: 'cls', href: '#' + c.id, color: nv.couleur, nameHtml: esc(c.nom), name: c.nom, seed: i * 3 + 1, rev: i % 2 === 1 })).join('') +
+      '</nav>';
+  }
+  function classPage(c){
+    const color = c.niv.couleur, pl = classLang(c);
+    setLang(pl);
+    store.set('classe', c.id);         // next time, the portal opens straight on this class
+    setPage(pl, c.nom);
+    const fin = finSection(c, color, pl);
+    app.innerHTML = bar('#', UI[pl].changeClass, pl, false, true) +
+      '<div class="classhead" style="--c:' + color + ';--g:' + glow(color, .45) + '">' +
+        '<span class="badge">' + ring(color, { seed: c.n }) + '<span class="num" aria-hidden="true">' + c.n + '</span></span>' +
+        '<div class="who"><h1 class="cname">' + esc(c.nom) + '</h1><p class="cus">' + esc(c.niv.us) + '</p></div>' +
+        fin.button +
+      '</div>' +
+      missionBanner(c, color, pl) +
+      fin.panel +
+      sections(c, color, pl);
+  }
+  function club(){
+    const color = CLUB.couleur, l = lang;
+    setPage(l, clubName(l));
+    const fin = finSection('club', color, l);
+    app.innerHTML = bar('#', UI[l].back, l, true, true) +
+      '<div class="classhead" style="--c:' + color + ';--g:' + glow(color, .45) + '">' +
+        '<span class="badge">' + ring(color, { text: UI[l].clubRing, black: CLUB.ceintureNoire }) + '</span>' +
+        '<div class="who"><h1 class="cname">' + esc(clubName(l)) + '</h1></div>' + fin.button +
+      '</div>' + missionBanner('club', color, l) + fin.panel +
+      sections('club', color, l);
+  }
+  let previous = '';
+  function games(){
+    const l = lang; setPage(l, UI[l].games);
+    app.innerHTML = bar(previous && previous !== 'jeux' ? '#' + previous : '#', UI[l].back, l, true, false) +
+      '<header class="hero"><h1>' + UI[l].games + '</h1><p>' + UI[l].gamesSub + '</p></header>' +
+      '<nav class="portals" aria-label="' + UI[l].games + '">' +
+        JEUX.map((j, i) => portal({ cls: 'game' + (j.titre.length > 9 ? ' long' : ''), href: j.lien, ext: true, color: j.couleur, nameHtml: esc(j.titre), name: j.titre, small: j.code ? UI[l].withCode : '', seed: i * 4, rev: i % 2 === 1 })).join('') +
+      '</nav>';
+  }
+  function rules(){
+    const l = lang; setPage(l, UI[l].rules);
+    app.innerHTML = bar(previous && previous !== 'regles' ? '#' + previous : '#', UI[l].back, l, true, false) +
+      '<header class="hero"><h1>' + UI[l].rules + '</h1></header>' +
+      '<ol class="rules">' + CFG.regles.map(r => '<li><span class="ri" aria-hidden="true">' + esc(r.icone || '✦') + '</span><span>' + esc(l === 'en' ? (r.en || r.fr) : r.fr) + '</span></li>').join('') + '</ol>';
+  }
+
+  /* ---- projector screen (#ecran-ce2-3): the day's mission, large ---- */
+  function ecran(c){
+    const pl = c === 'club' ? lang : classLang(c);
+    const color = c === 'club' ? CLUB.couleur : c.niv.couleur;
+    const name = c === 'club' ? clubName(pl) : c.nom;
+    setPage(pl, name);
+    const list = missionsFor(c);
+    const today = new Date().toLocaleDateString(pl === 'en' ? 'en-US' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    app.innerHTML = '<nav class="bar"><a class="back" href="#prof">‹ Espace prof</a><span class="brand"></span>' +
+        '<button type="button" class="gamesbtn" data-full>⛶ ' + (pl === 'en' ? 'Full screen' : 'Plein écran') + '</button></nav>' +
+      '<section class="ecran" style="--c:' + color + ';--g:' + glow(color, .5) + '">' +
+        '<div class="cl">' + esc(name) + '</div><p class="date">' + esc(today) + '</p>' +
+        '<h2>' + UI[pl].mission + '</h2>' +
+        (list.length ? '<ol>' + list.map(m => '<li>' + esc(m.mission) + '</li>').join('') + '</ol>'
+                     : '<p class="none">' + (missionsStatus === 'loading' ? '…' : (pl === 'en' ? 'No mission set for this class yet.' : 'Pas encore de mission pour cette classe.')) + '</p>') +
+      '</section>';
+  }
+
+  /* ---- teacher corner (#prof) ---- */
+  function allLinks(){
+    const seen = {};
+    const add = (url, label) => { if(isExt(url) && !seen[url]) seen[url] = label; };
+    CLASSES.forEach(c => {
+      const pl = classLang(c);
+      LIENS.concat(CFG.fini).forEach(l => { if(visible(l, c)) add(resolve(l.lien, c, pl), l.titre); });
+    });
+    ['fr', 'en'].forEach(pl => LIENS.concat(CFG.fini).forEach(l => { if(visible(l, 'club')) add(resolve(l.lien, 'club', pl), l.titre); }));
+    JEUX.forEach(j => add(j.lien, j.titre));
+    CFG.prof.forEach(p => add(p.lien, p.titre));
+    return Object.keys(seen).map(u => ({ url: u, label: seen[u] }));
+  }
+  function prof(){
+    setPage('fr', 'Espace prof');
+    const base = location.href.split('#')[0];
+    const status = { off: 'Aucune feuille configurée (MISSIONS_CSV est vide dans liens.js).', loading: 'Chargement…',
+                     ok: 'Feuille lue : ' + (missions ? missions.length : 0) + ' mission(s).', error: 'Impossible de lire la feuille. Vérifie l’adresse et la publication sur le Web.' }[missionsStatus];
+    app.innerHTML = bar('#', '‹ Retour', 'fr', false, false) +
+      '<div class="prof"><header class="hero"><h1>Espace prof</h1></header>' +
+      '<h2>Mes tableaux de bord</h2><div class="plist">' +
+        CFG.prof.map(p => '<a href="' + esc(p.lien) + '" target="_blank" rel="noopener">' + esc(p.titre) + '</a>').join('') +
+        (CFG.feuille ? '<a href="' + esc(CFG.feuille) + '" target="_blank" rel="noopener">📝 Feuille des missions</a>' : '') +
+      '</div>' +
+      '<h2>Mission du jour</h2><p class="note">' + esc(status) + '</p>' +
+      '<h2>Adresse de chaque classe</h2><p class="note">Pour créer un raccourci propre à une classe. «\u00a0Projeter la mission\u00a0» affiche la mission du jour en très grand, pour le vidéoprojecteur.</p>' +
+      '<table class="ptable"><tbody>' +
+        CLASSES.concat([{ id: 'club', nom: CLUB.nom }]).map(c => '<tr><td>' + esc(c.nom) + '</td><td><code>' + esc(base + '#' + c.id) + '</code></td><td><button type="button" class="copy" data-copy="' + esc(base + '#' + c.id) + '">Copier</button></td><td><a class="proj" href="#ecran-' + c.id + '">📽️ Projeter la mission</a></td></tr>').join('') +
+      '</tbody></table>' +
+      '<h2>Vérifier les liens</h2><p class="note">Teste chaque site du portail. ✓ veut dire que le site répond. Une page déplacée sur un site qui fonctionne peut quand même afficher une erreur : clique pour vérifier en cas de doute.</p>' +
+      '<p><button type="button" class="pbtn" data-check>Lancer la vérification</button></p>' +
+      '<table class="ptable" id="checks"><tbody></tbody></table></div>';
+  }
+  function runChecks(){
+    const body = document.querySelector('#checks tbody'); if(!body) return;
+    const links = allLinks();
+    body.innerHTML = links.map((l, i) => '<tr><td>' + esc(l.label) + '</td><td><a href="' + esc(l.url) + '" target="_blank" rel="noopener"><code>' + esc(l.url) + '</code></a></td><td id="chk' + i + '" class="wait">…</td></tr>').join('');
+    links.forEach((l, i) => {
+      const cell = document.getElementById('chk' + i);
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const t = setTimeout(() => ctrl && ctrl.abort(), 10000);
+      fetch(l.url, { mode: 'no-cors', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+        .then(() => { cell.textContent = '✓'; cell.className = 'ok'; })
+        .catch(() => { cell.textContent = '✗ ne répond pas'; cell.className = 'ko'; })
+        .finally(() => clearTimeout(t));
+    });
+  }
+
+  /* ---- clicks ---- */
+  let voice = null;
+  app.addEventListener('click', e => {
+    const lb = e.target.closest('[data-lang]');
+    if(lb){ setLang(lb.dataset.lang); route(true); return; }
+    const sb = e.target.closest('[data-say]');
+    if(sb){
+      if(!('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      voice = new SpeechSynthesisUtterance(sb.dataset.say);
+      voice.lang = sb.dataset.sayLang === 'en' ? 'en-US' : 'fr-FR';
+      voice.rate = 0.9;
+      speechSynthesis.speak(voice);
+      return;
+    }
+    const fb = e.target.closest('[data-fin]');
+    if(fb){
+      const panel = document.getElementById('finpanel'); if(!panel) return;
+      const open = panel.hidden;
+      panel.hidden = !open; fb.setAttribute('aria-expanded', String(open));
+      if(open) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    if(e.target.closest('[data-full]')){ const d = document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else if(d.requestFullscreen) d.requestFullscreen(); return; }
+    const cb = e.target.closest('[data-copy]');
+    if(cb){ const t = cb.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { cb.textContent = 'Copié ✓'; }).catch(() => { cb.textContent = 'Sélectionne et copie'; }); return; }
+    if(e.target.closest('[data-check]')){ runChecks(); }
+  });
+  // a website icon that fails to load falls back to its emoji
+  app.addEventListener('error', e => {
+    const img = e.target;
+    if(img && img.tagName === 'IMG' && img.dataset && img.dataset.e){ const span = img.parentNode; span.classList.remove('fav'); span.textContent = img.dataset.e; }
+  }, true);
+
+  /* ---- routing ---- */
+  let current = '';
+  function refreshIfNeeded(){ if(byClass[current] || current === 'club' || current === 'prof' || current.startsWith('ecran-')) route(true); }
+  function route(keep){
+    const id = decodeURIComponent(location.hash.replace(/^#/, '')).toLowerCase();
+    current = id;
+    if(id === 'jeux') games();
+    else if(id === 'regles') rules();
+    else if(id === 'prof') prof();
+    else if(id.startsWith('ecran-') && (byClass[id.slice(6)] || id === 'ecran-club')) ecran(id === 'ecran-club' ? 'club' : byClass[id.slice(6)]);
+    else if(id === 'club') club();
+    else if(byLevel[id]) level(byLevel[id]);
+    else if(byClass[id]) classPage(byClass[id]);
+    else home();
+    if(id !== 'jeux' && id !== 'regles' && !id.startsWith('ecran-')) previous = id;
+    if(keep !== true) window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', () => route());
+  // first visit of the session: open the student's class directly
+  const saved = store.get('classe');
+  if(!location.hash && saved && byClass[saved]){ history.replaceState(null, '', '#' + saved); }
+  route();
+  loadMissions();
+})();
+</script>
+</body>
+</html>

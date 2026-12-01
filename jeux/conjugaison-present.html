@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conjugue au présent – 10 verbes (CE2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+  --desk:#E4E8F5; --paper:#FCFDFF; --ink:#1D2350; --pen:#2340B0; --on-pen:#FFFFFF;
+  --muted:#565D86; --thick:#BDB6E3; --thin:#E2DFF4; --margin:#D9404F;
+  --good:#13784A; --good-bg:#DFF3E7; --bad:#BE1F37; --bad-bg:#FBE3E7;
+  --hl:#FFE45E; --hl-soft:#FFF3B5; --on-hl:#1D2350; --chip:#EEF0FA; --shadow:rgba(29,35,80,.14);
+  --font:'Andika','Trebuchet MS',system-ui,sans-serif;
+  --hand:'Caveat','Segoe Print','Bradley Hand',cursive;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --desk:#101227; --paper:#1A1D3A; --ink:#E7E9FB; --pen:#A6B7FF; --on-pen:#101227;
+    --muted:#A6AAD0; --thick:#3B3C70; --thin:#26284F; --margin:#EE7380;
+    --good:#63D69F; --good-bg:#15372A; --bad:#FF8494; --bad-bg:#3D1A24;
+    --hl:#FFE45E; --hl-soft:rgba(255,228,94,.16); --on-hl:#1D2350; --chip:#252948; --shadow:rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --desk:#101227; --paper:#1A1D3A; --ink:#E7E9FB; --pen:#A6B7FF; --on-pen:#101227;
+  --muted:#A6AAD0; --thick:#3B3C70; --thin:#26284F; --margin:#EE7380;
+  --good:#63D69F; --good-bg:#15372A; --bad:#FF8494; --bad-bg:#3D1A24;
+  --hl:#FFE45E; --hl-soft:rgba(255,228,94,.16); --on-hl:#1D2350; --chip:#252948; --shadow:rgba(0,0,0,.45);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 40px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 4px 14px}
+h1{font-family:var(--hand);font-weight:700;font-size:clamp(2.5rem,7vw,3.5rem);line-height:.95;color:var(--pen);margin:0}
+.sub{margin:6px 0 0;color:var(--muted)}
+.toggles{display:flex;gap:8px}
+.tog{font:inherit;font-weight:700;font-size:15px;padding:6px 14px;min-height:38px;border-radius:8px;border:2px solid var(--pen);background:transparent;color:var(--pen);cursor:pointer}
+.tog[aria-pressed="true"]{background:var(--pen);color:var(--on-pen)}
+
+/* the notebook page: Seyès ruling + red margin */
+.page{
+  position:relative;border-radius:6px;padding:28px 28px 36px 96px;min-height:440px;
+  background-color:var(--paper);
+  background-image:
+    repeating-linear-gradient(to bottom,transparent 0 31px,var(--thick) 31px 32px),
+    repeating-linear-gradient(to bottom,transparent 0 7px,var(--thin) 7px 8px),
+    repeating-linear-gradient(to right,transparent 0 31px,var(--thin) 31px 32px);
+  box-shadow:0 1px 0 var(--thick),0 12px 32px var(--shadow);
+}
+.page::before{content:"";position:absolute;top:0;bottom:0;left:74px;width:2px;background:var(--margin)}
+@media (max-width:600px){
+  .wrap{padding:14px 10px 32px}
+  .page{padding:20px 14px 28px 56px}
+  .page::before{left:42px}
+}
+h2{font-family:var(--hand);font-weight:700;font-size:2.1rem;line-height:1.05;color:var(--pen);margin:0 0 6px}
+h2.mt{margin-top:26px}
+
+/* verb chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.chip{font:inherit;font-weight:700;padding:6px 14px;min-height:42px;border-radius:8px;border:2px solid var(--pen);background:var(--pen);color:var(--on-pen);cursor:pointer}
+.chip[aria-pressed="false"]{background:var(--paper);color:var(--muted);border-color:var(--thick);border-style:dashed;font-weight:400}
+.linkbtn{font:inherit;font-size:.95rem;background:none;border:0;color:var(--pen);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 4px}
+.warn{color:var(--bad);font-weight:700;min-height:1.5em;margin:2px 0 0}
+
+/* exercise list */
+.modes{display:grid;gap:12px;margin-top:12px}
+.mode{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--pen);border-radius:12px;padding:14px 18px;cursor:pointer}
+.mode:hover{background:var(--chip)}
+.mode .t{font-weight:700;font-size:1.15rem;color:var(--pen)}
+.mode .ex{grid-column:1;color:var(--muted)}
+.mode .rec{grid-column:2;grid-row:1 / span 2;font-size:.92rem;color:var(--muted);text-align:right;max-width:13ch}
+.mode.defi{background:var(--pen)}
+.mode.defi:hover{filter:brightness(1.1)}
+.mode.defi .t,.mode.defi .ex,.mode.defi .rec{color:var(--on-pen)}
+.mode.review{border-style:dashed}
+.ex-blank{display:inline-block;width:3em;border-bottom:2px dotted currentColor;margin:0 .15em}
+.help{color:var(--muted);font-size:.95rem;margin:18px 0 0}
+@media (max-width:600px){
+  .mode{grid-template-columns:1fr}
+  .mode .rec{grid-column:1;grid-row:auto;text-align:left;max-width:none}
+}
+
+/* game */
+.gamebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.mname{font-weight:700;color:var(--pen)}
+.timer{margin-left:auto;font-family:var(--hand);font-weight:700;font-size:2rem;line-height:1;color:var(--pen);font-variant-numeric:tabular-nums}
+.dots{display:flex;flex-wrap:wrap;gap:5px}
+.dot{width:18px;height:18px;border:2px solid var(--thick);border-radius:3px;background:var(--paper)}
+.dot.cur{border-color:var(--pen);border-width:3px}
+.dot.good{background:var(--good);border-color:var(--good)}
+.dot.bad{background:var(--bad);border-color:var(--bad)}
+.count{color:var(--muted);font-size:.95rem;margin:6px 0 0}
+.qwrap{position:relative;margin:30px 0 10px}
+.sentence{font-size:clamp(24px,5.6vw,38px);line-height:1.85;color:var(--pen);margin:0;overflow-wrap:break-word}
+.sentence .inf{font-size:.6em;color:var(--muted);white-space:nowrap}
+input.blank{font:inherit;line-height:1.3;color:var(--pen);width:7ch;padding:0 .15em;margin:0;border:0;border-bottom:3px dotted var(--pen);border-radius:4px 4px 0 0;background:transparent;text-align:center}
+input.blank:focus{outline:none;background:var(--hl-soft)}
+input.blank.is-good{border-bottom:3px solid var(--good);color:var(--good);background:transparent}
+input.blank.is-bad{border-bottom:3px solid var(--bad);color:var(--bad);text-decoration:line-through;background:transparent}
+.mark{position:absolute;left:-84px;top:-2px;width:68px;text-align:center;font-family:var(--hand);font-weight:700;font-size:62px;line-height:1;opacity:0;transform:rotate(-6deg);pointer-events:none}
+.mark.show{opacity:1;animation:stamp .34s ease-out}
+.mark.good{color:var(--good)}
+.mark.bad{color:var(--margin)}
+@media (max-width:600px){ .mark{left:-54px;width:44px;font-size:42px} }
+@keyframes stamp{from{opacity:0;transform:scale(1.9) rotate(-14deg)}to{opacity:1;transform:scale(1) rotate(-6deg)}}
+.shake{animation:shake .32s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.btn{font:inherit;font-weight:700;font-size:1.05rem;padding:10px 22px;min-height:48px;border-radius:10px;border:2px solid var(--pen);background:var(--paper);color:var(--pen);cursor:pointer}
+.btn.primary{background:var(--pen);color:var(--on-pen)}
+.btn.small{font-size:.95rem;padding:6px 14px;min-height:40px}
+.btn.accent{font-size:1.5rem;padding:2px 18px;line-height:1}
+.btn:disabled{opacity:.35;cursor:default}
+.feedback{min-height:6.2em;margin-top:16px;padding:12px 16px;border-radius:10px}
+.feedback.good{background:var(--good-bg)}
+.feedback.bad{background:var(--bad-bg)}
+.feedback p{margin:3px 0}
+.fb-title{font-weight:700;font-size:1.2rem}
+.feedback.good .fb-title{color:var(--good)}
+.feedback.bad .fb-title{color:var(--bad)}
+.fb-title strong{font-size:1.25em}
+
+/* results */
+.result{display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin:14px 0 18px}
+.grade{font-family:var(--hand);font-weight:700;font-size:76px;line-height:1;color:var(--margin);border:4px solid var(--margin);border-radius:52% 46% 50% 48%;padding:14px 26px 18px;transform:rotate(-5deg)}
+.comment{font-family:var(--hand);font-weight:700;font-size:2.4rem;line-height:1.05;color:var(--margin);margin:0}
+.rmeta{color:var(--muted);margin:6px 0 0}
+.newrec{display:inline-block;background:var(--hl);color:var(--on-hl);padding:1px 8px;border-radius:4px;font-weight:700;margin-top:8px}
+.errs{list-style:none;padding:0;margin:8px 0 22px;display:grid;gap:10px}
+.errs li{padding:8px 14px;border-left:4px solid var(--bad);background:var(--paper);border-radius:0 8px 8px 0}
+.errs .s{color:var(--pen);font-size:1.15rem;margin:0}
+.errs .s strong{color:var(--good)}
+.errs .was{color:var(--muted);font-size:.95rem;margin:0}
+.errs .was s{color:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+
+/* tables */
+.legend{color:var(--muted);margin:4px 0 0}
+.legend .e{color:var(--margin);font-weight:700}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px;margin:16px 0 22px}
+.vt{background:var(--paper);border:2px solid var(--thick);border-radius:10px;padding:10px 14px 14px}
+.vt h3{font-family:var(--hand);font-weight:700;font-size:2rem;line-height:1;color:var(--pen);margin:0}
+.vt .grp{color:var(--muted);font-size:.85rem;margin:2px 0 6px}
+.vt table{border-collapse:collapse;width:100%;font-size:1.05rem}
+.vt td{padding:1px 0}
+.vt td.pr{color:var(--muted);padding-right:10px;width:46%}
+.e{color:var(--margin);font-weight:700}
+.sp{background:var(--hl);color:var(--on-hl);padding:0 4px;border-radius:3px}
+.vt .btn{margin-top:10px;width:100%}
+
+/* DYS mode: more space, no ruling, no handwriting */
+[data-dys="on"] body{font-size:20px;letter-spacing:.05em;word-spacing:.2em;line-height:1.75}
+[data-dys="on"] .page{background-image:none}
+[data-dys="on"] .sentence{line-height:2.2;letter-spacing:.06em}
+[data-dys="on"] h1,[data-dys="on"] h2,[data-dys="on"] .vt h3,[data-dys="on"] .comment,[data-dys="on"] .timer{font-family:var(--font);font-weight:700;letter-spacing:.02em}
+[data-dys="on"] h1{font-size:clamp(2rem,6vw,2.6rem)}
+[data-dys="on"] h2{font-size:1.6rem}
+[data-dys="on"] .vt h3{font-size:1.5rem}
+[data-dys="on"] .comment{font-size:1.8rem}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+a.tog{text-decoration:none;display:inline-flex;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Conjugue au présent</h1>
+      <p class="sub">Les 10 verbes à connaître par cœur en CE2</p>
+    </div>
+    <div class="toggles">
+      <a class="tog" id="portalLink" href="../index.html">Portail</a>
+      <button class="tog" id="dysBtn" aria-pressed="false" title="Texte plus grand et plus espacé">DYS</button>
+      <button class="tog" id="soundBtn" aria-pressed="false" title="Activer ou couper le son">Son</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- HOME -->
+    <section class="screen" id="home">
+      <h2>Choisis tes verbes</h2>
+      <div class="chips" id="chips" role="group" aria-label="Verbes à travailler"></div>
+      <div>
+        <button class="linkbtn" id="allBtn" type="button">Tous les verbes</button>
+        <button class="linkbtn" id="noneBtn" type="button">Aucun</button>
+      </div>
+      <p class="warn" id="warn" aria-live="polite"></p>
+
+      <h2 class="mt">Choisis ton exercice</h2>
+      <div class="modes">
+        <button class="mode" data-mode="n1" type="button">
+          <span class="t">Niveau 1&nbsp;: avec les pronoms</span>
+          <span class="ex">Nous <span class="ex-blank"></span> un gâteau. (faire)</span>
+          <span class="rec" data-rec="n1"></span>
+        </button>
+        <button class="mode" data-mode="n2" type="button">
+          <span class="t">Niveau 2&nbsp;: avec des groupes sujets</span>
+          <span class="ex">Papa et moi <span class="ex-blank"></span> au parc. (aller)</span>
+          <span class="rec" data-rec="n2"></span>
+        </button>
+        <button class="mode defi" data-mode="defi" type="button">
+          <span class="t">Défi chrono</span>
+          <span class="ex">20 phrases mélangées, le plus vite possible.</span>
+          <span class="rec" data-rec="defi"></span>
+        </button>
+        <button class="mode review" id="reviewBtn" type="button">
+          <span class="t">Revoir les tableaux</span>
+          <span class="ex">Les 10 verbes au présent, avec les terminaisons en rouge.</span>
+        </button>
+      </div>
+      <p class="help">Écris le verbe, puis appuie sur Entrée. Appuie encore sur Entrée pour passer à la phrase suivante. Les records sont gardés sur cet ordinateur.</p>
+    </section>
+
+    <!-- GAME -->
+    <section class="screen" id="game" hidden>
+      <div class="gamebar">
+        <button class="btn small" id="quitBtn" type="button">Menu</button>
+        <span class="mname" id="modeName"></span>
+        <span class="timer" id="timer" hidden>0:00</span>
+      </div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <p class="count" id="count"></p>
+      <div class="qwrap">
+        <div class="mark" id="mark" aria-hidden="true"></div>
+        <p class="sentence" id="sentence"></p>
+      </div>
+      <div class="controls">
+        <button class="btn accent" id="accentBtn" type="button" title="Écrire la lettre ê" aria-label="Écrire la lettre ê">ê</button>
+        <button class="btn primary" id="checkBtn" type="button">Valider</button>
+        <button class="btn primary" id="nextBtn" type="button" hidden>Phrase suivante</button>
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="screen" id="end" hidden>
+      <h2 id="endTitle">Ton score</h2>
+      <div class="result">
+        <div class="grade" id="grade">0/10</div>
+        <div>
+          <p class="comment" id="comment"></p>
+          <p class="rmeta" id="rmeta"></p>
+          <span class="newrec" id="newrec" hidden>Nouveau record&nbsp;!</span>
+        </div>
+      </div>
+      <div class="dots" id="endDots" aria-hidden="true"></div>
+      <div id="errBox">
+        <h2 class="mt">Les corrections</h2>
+        <ul class="errs" id="errs"></ul>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="replayErrBtn" type="button">Refaire mes erreurs</button>
+        <button class="btn" id="replayBtn" type="button">Rejouer</button>
+        <button class="btn" id="endReviewBtn" type="button">Revoir les tableaux</button>
+        <button class="btn" id="endMenuBtn" type="button">Menu</button>
+      </div>
+    </section>
+
+    <!-- TABLES -->
+    <section class="screen" id="review" hidden>
+      <div class="gamebar"><button class="btn small" id="reviewBack" type="button">Menu</button></div>
+      <h2>Les tableaux du présent</h2>
+      <p class="legend">Les terminaisons sont en <span class="e">rouge</span>. Les formes <span class="sp">surlignées</span> sont spéciales&nbsp;: on les apprend par cœur.</p>
+      <div class="tables" id="tables"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  /* ---------- data ---------- */
+  const ORDER = ['faire','vouloir','voir','dire','aller','etre','avoir','venir','prendre','finir'];
+  // each form = [stem, ending]; an empty ending marks a special form to learn by heart
+  const V = {
+    faire:  {inf:'faire',  grp:'3ᵉ groupe', parts:[['fai','s'],['fai','s'],['fai','t'],['fais','ons'],['faites',''],['font','']], compl:['un gâteau','du vélo','la cuisine']},
+    vouloir:{inf:'vouloir',grp:'3ᵉ groupe', parts:[['veu','x'],['veu','x'],['veu','t'],['voul','ons'],['voul','ez'],['veul','ent']], compl:['une glace','jouer dehors','un chien']},
+    voir:   {inf:'voir',   grp:'3ᵉ groupe', parts:[['voi','s'],['voi','s'],['voi','t'],['voy','ons'],['voy','ez'],['voi','ent']], compl:['la mer','un arc-en-ciel','le tableau']},
+    dire:   {inf:'dire',   grp:'3ᵉ groupe', parts:[['di','s'],['di','s'],['di','t'],['dis','ons'],['dites',''],['dis','ent']], compl:['bonjour','merci','la vérité']},
+    aller:  {inf:'aller',  grp:'3ᵉ groupe', parts:[['vais',''],['vas',''],['va',''],['all','ons'],['all','ez'],['vont','']], compl:['à l’école','au parc','à la piscine']},
+    etre:   {inf:'être',   grp:'auxiliaire', parts:[['suis',''],['es',''],['est',''],['sommes',''],['êtes',''],['sont','']], compl:['en retard','à la maison','au cinéma']},
+    avoir:  {inf:'avoir',  grp:'auxiliaire', parts:[['ai',''],['as',''],['a',''],['av','ons'],['av','ez'],['ont','']], compl:['faim','un chat','un vélo rouge']},
+    venir:  {inf:'venir',  grp:'3ᵉ groupe', parts:[['vien','s'],['vien','s'],['vien','t'],['ven','ons'],['ven','ez'],['vienn','ent']], compl:['à la fête','de la piscine','demain']},
+    prendre:{inf:'prendre',grp:'3ᵉ groupe', parts:[['pren','ds'],['pren','ds'],['pren','d'],['pren','ons'],['pren','ez'],['prenn','ent']], compl:['le bus','un goûter','des photos']},
+    finir:  {inf:'finir',  grp:'2ᵉ groupe', parts:[['fini','s'],['fini','s'],['fini','t'],['finiss','ons'],['finiss','ez'],['finiss','ent']], compl:['le puzzle','l’exercice','le livre']}
+  };
+  ORDER.forEach(k => { V[k].forms = V[k].parts.map(p => p[0] + p[1]); });
+
+  const P_LABEL = ['je','tu','il, elle, on','nous','vous','ils, elles'];
+  const SUBJ2 = {
+    2: [['Léa','elle'],['Mon voisin','il'],['La maîtresse','elle'],['Papi','il'],['Le boulanger','il'],['Ma cousine','elle']],
+    3: [['Papa et moi','nous'],['Toi et moi','nous'],['Mes amis et moi','nous'],['Léo et moi','nous']],
+    4: [['Maman et toi','vous'],['Ton frère et toi','vous'],['Toi et Inès','vous'],['Tes amis et toi','vous']],
+    5: [['Les enfants','ils'],['Mes cousins','ils'],['Tom et Inès','ils'],['Les élèves','ils'],['Mes cousines','elles'],['Léa et Zoé','elles']]
+  };
+  const MODE_NAMES = {n1:'Niveau 1 : avec les pronoms', n2:'Niveau 2 : avec des groupes sujets', defi:'Défi chrono', err:'Mes erreurs'};
+  const PRAISE = ['Bravo\u00a0!','Exact\u00a0!','Bien joué\u00a0!','Super\u00a0!','C’est ça\u00a0!'];
+
+  /* ---------- helpers ---------- */
+  const $ = s => document.querySelector(s);
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  const norm = s => (s||'').normalize('NFC').toLowerCase().replace(/[’‘`´]/g,"'").replace(/\s+/g,'');
+  const strip = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const store = {
+    get(k,d){ try{ const v=localStorage.getItem('conjCE2:'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
+    set(k,v){ try{ localStorage.setItem('conjCE2:'+k, JSON.stringify(v)); }catch(e){} }
+  };
+  function fmtTime(sec){ const s=Math.round(sec), m=Math.floor(s/60), r=s%60; return m ? m+' min '+String(r).padStart(2,'0')+' s' : r+' s'; }
+  function clock(sec){ const s=Math.floor(sec), m=Math.floor(s/60); return m+':'+String(s%60).padStart(2,'0'); }
+
+  /* ---------- preferences ---------- */
+  let soundOn = store.get('sound', false);
+  let dysOn = store.get('dys', false);
+  let selected = store.get('verbs', ORDER.slice()).filter(v => ORDER.includes(v));
+  function applyPrefs(){
+    document.documentElement.dataset.dys = dysOn ? 'on' : 'off';
+    $('#dysBtn').setAttribute('aria-pressed', dysOn);
+    $('#soundBtn').setAttribute('aria-pressed', soundOn);
+    $('#soundBtn').textContent = soundOn ? 'Son activé' : 'Son coupé';
+  }
+  $('#dysBtn').addEventListener('click', () => { dysOn = !dysOn; store.set('dys', dysOn); applyPrefs(); });
+  $('#soundBtn').addEventListener('click', () => { soundOn = !soundOn; store.set('sound', soundOn); applyPrefs(); if(soundOn) play(true); });
+
+  let actx = null;
+  function play(ok){
+    if(!soundOn) return;
+    try{
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const notes = ok ? [660, 880] : [240, 190];
+      notes.forEach((f,i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = ok ? 'triangle' : 'sine'; o.frequency.value = f;
+        const t = actx.currentTime + i * 0.11;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.22);
+      });
+    }catch(e){}
+  }
+
+  /* ---------- screens ---------- */
+  function show(id){
+    document.querySelectorAll('.screen').forEach(s => s.hidden = (s.id !== id));
+    window.scrollTo(0,0);
+  }
+
+  /* ---------- home ---------- */
+  function renderChips(){
+    const box = $('#chips'); box.innerHTML = '';
+    ORDER.forEach(k => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = V[k].inf;
+      b.setAttribute('aria-pressed', selected.includes(k));
+      b.addEventListener('click', () => {
+        selected = selected.includes(k) ? selected.filter(x => x !== k) : ORDER.filter(x => x === k || selected.includes(x));
+        store.set('verbs', selected); renderChips(); $('#warn').textContent = '';
+      });
+      box.appendChild(b);
+    });
+  }
+  $('#allBtn').addEventListener('click', () => { selected = ORDER.slice(); store.set('verbs', selected); renderChips(); $('#warn').textContent=''; });
+  $('#noneBtn').addEventListener('click', () => { selected = []; store.set('verbs', selected); renderChips(); });
+
+  function recText(mode){
+    const r = store.get('rec', {})[mode];
+    if(!r) return 'Pas encore de record';
+    return mode === 'defi' ? 'Record\u00a0: '+r.score+'/'+r.total+' en '+fmtTime(r.time) : 'Record\u00a0: '+r.score+'/'+r.total;
+  }
+  function goHome(){
+    stopTimer();
+    document.querySelectorAll('[data-rec]').forEach(el => el.textContent = recText(el.dataset.rec));
+    renderChips(); show('home');
+  }
+  document.querySelectorAll('.mode[data-mode]').forEach(b => b.addEventListener('click', () => {
+    if(!selected.length){ $('#warn').textContent = 'Choisis au moins un verbe.'; return; }
+    start(b.dataset.mode, selected.slice());
+  }));
+  $('#reviewBtn').addEventListener('click', openReview);
+
+  /* ---------- questions ---------- */
+  function makeQ(v, p, level){
+    const verb = V[v];
+    const q = {v, p, level, compl: rnd(verb.compl), expected: verb.forms[p], elide:false, noun:false};
+    if(level === 2 && p >= 2){
+      const [s, pr] = rnd(SUBJ2[p]); q.subj = s; q.pron = pr; q.noun = true;
+    } else if(p === 0){ q.pron = 'je'; if(v === 'avoir'){ q.subj = 'J’'; q.elide = true; } else q.subj = 'Je'; }
+    else if(p === 1){ q.subj = 'Tu'; q.pron = 'tu'; }
+    else if(p === 2){ q.pron = rnd(['il','elle','on']); q.subj = cap(q.pron); }
+    else if(p === 3){ q.subj = 'Nous'; q.pron = 'nous'; }
+    else if(p === 4){ q.subj = 'Vous'; q.pron = 'vous'; }
+    else { q.pron = rnd(['ils','elles']); q.subj = cap(q.pron); }
+    return q;
+  }
+  function buildRound(mode, verbs, n){
+    const combos = []; verbs.forEach(v => { for(let p=0;p<6;p++) combos.push([v,p]); });
+    let list = []; while(list.length < n) list = list.concat(shuffle(combos.slice()));
+    list = list.slice(0, n);
+    for(let i=1;i<list.length;i++){            // avoid the same verb twice in a row
+      if(list[i][0] === list[i-1][0]){
+        for(let j=i+1;j<list.length;j++){ if(list[j][0] !== list[i-1][0]){ [list[i],list[j]] = [list[j],list[i]]; break; } }
+      }
+    }
+    return list.map(([v,p]) => makeQ(v, p, mode === 'n1' ? 1 : mode === 'n2' ? 2 : (Math.random() < .5 ? 1 : 2)));
+  }
+
+  /* ---------- game ---------- */
+  let S = null;
+  function stopTimer(){ if(S && S.timer){ clearInterval(S.timer); S.timer = null; } }
+  function start(mode, verbs, preset){
+    stopTimer();
+    const qs = preset || buildRound(mode, verbs, mode === 'defi' ? 20 : 10);
+    S = {mode, verbs, qs, i:0, score:0, wrong:[], answered:false, lock:0, t0:0, timer:null};
+    $('#modeName').textContent = MODE_NAMES[mode];
+    const tEl = $('#timer');
+    if(mode === 'defi'){
+      tEl.hidden = false; S.t0 = performance.now();
+      const tick = () => { tEl.textContent = clock((performance.now() - S.t0) / 1000); };
+      tick(); S.timer = setInterval(tick, 250);
+    } else tEl.hidden = true;
+    show('game'); renderQ();
+  }
+  function renderDots(el, withCurrent){
+    el.innerHTML = '';
+    S.qs.forEach((q,k) => {
+      const d = document.createElement('span'); d.className = 'dot';
+      if(q.ok === true) d.classList.add('good'); else if(q.ok === false) d.classList.add('bad');
+      else if(withCurrent && k === S.i) d.classList.add('cur');
+      el.appendChild(d);
+    });
+  }
+  function renderQ(){
+    const q = S.qs[S.i]; S.answered = false; delete q.ok;
+    const sent = $('#sentence'); sent.innerHTML = '';
+    sent.append(q.subj + (q.elide ? '' : ' '));
+    const inp = document.createElement('input');
+    inp.className = 'blank'; inp.id = 'answer'; inp.type = 'text';
+    inp.setAttribute('autocomplete','off'); inp.setAttribute('autocapitalize','off');
+    inp.setAttribute('autocorrect','off'); inp.setAttribute('spellcheck','false');
+    inp.setAttribute('aria-label', 'Le verbe ' + V[q.v].inf + ' conjugué');
+    inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); S.answered ? next() : check(); } });
+    sent.append(inp, ' ' + q.compl + '.\u00a0');
+    const inf = document.createElement('span'); inf.className = 'inf'; inf.textContent = '(' + V[q.v].inf + ')';
+    sent.append(inf);
+    $('#mark').className = 'mark'; $('#mark').textContent = '';
+    $('#feedback').className = 'feedback'; $('#feedback').innerHTML = '';
+    $('#checkBtn').hidden = false; $('#nextBtn').hidden = true; $('#accentBtn').disabled = false;
+    $('#nextBtn').textContent = S.i === S.qs.length - 1 ? 'Voir mon score' : 'Phrase suivante';
+    $('#count').textContent = 'Phrase ' + (S.i + 1) + ' sur ' + S.qs.length;
+    renderDots($('#dots'), true);
+    inp.focus();
+  }
+  function isRight(q, raw){
+    const t = norm(raw);
+    return t === norm(q.expected) || t === norm(q.subj + (q.elide ? '' : ' ') + q.expected);
+  }
+  function hint(q, raw){
+    let t = norm(raw); const e = norm(q.expected); const sp = norm(q.subj);
+    if(t.length > sp.length && t.startsWith(sp)) t = t.slice(sp.length);
+    if(strip(t) === strip(e)) return 'Regarde bien l’accent\u00a0: on écrit «\u00a0' + q.expected + '\u00a0». Utilise le bouton ê.';
+    if(q.p === 4 && ['faire','dire','etre'].includes(q.v) && t.endsWith('ez')) return 'Piège\u00a0! On dit vous faites, vous dites, vous êtes.';
+    if(q.p === 5 && e.includes('nn') && !t.includes('nn')) return 'Avec ils et elles, il faut deux n\u00a0: ' + q.expected + '.';
+    if(q.p === 5 && ['aller','faire','etre','avoir'].includes(q.v) && t.endsWith('ent')) return 'Ce verbe est spécial avec ils et elles\u00a0: ils vont, ils font, ils sont, ils ont.';
+    if(q.p <= 1 && t.endsWith('t')) return 'Avec je et tu, le verbe ne se termine jamais par -t.';
+    if(q.p === 2 && /[sx]$/.test(t)) return 'Avec il, elle ou on, pas de -s ni de -x à la fin.';
+    if(q.p === 3 && q.v !== 'etre' && !t.endsWith('ons')) return 'Avec nous, le verbe se termine par -ons.';
+    if(q.p === 4 && !['faire','dire','etre'].includes(q.v) && !t.endsWith('ez')) return 'Avec vous, le verbe se termine par -ez.';
+    return '';
+  }
+  function para(cls, text){ const p = document.createElement('p'); if(cls) p.className = cls; p.textContent = text; return p; }
+  function check(){
+    if(!S || S.answered) return;
+    const inp = $('#answer'); const raw = inp.value;
+    if(!norm(raw)){ inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.focus(); return; }
+    const q = S.qs[S.i]; const ok = isRight(q, raw);
+    S.answered = true; S.lock = performance.now();
+    q.typed = raw.trim(); q.ok = ok;
+    inp.readOnly = true; inp.classList.add(ok ? 'is-good' : 'is-bad');
+    const mark = $('#mark'); mark.textContent = ok ? '✓' : '✗'; mark.className = 'mark show ' + (ok ? 'good' : 'bad');
+    const fb = $('#feedback'); fb.innerHTML = '';
+    const nounLine = q.noun ? q.subj + ', c’est «\u00a0' + q.pron + '\u00a0»\u00a0: ' + q.pron + ' ' + q.expected + '.' : '';
+    if(ok){
+      S.score++; fb.className = 'feedback good';
+      fb.appendChild(para('fb-title', rnd(PRAISE)));
+      if(nounLine) fb.appendChild(para('', nounLine));
+    } else {
+      S.wrong.push(q); fb.className = 'feedback bad';
+      const t = para('fb-title', 'Il fallait écrire\u00a0: ');
+      const st = document.createElement('strong'); st.textContent = q.expected; t.appendChild(st);
+      fb.appendChild(t);
+      if(nounLine) fb.appendChild(para('', nounLine));
+      const h = hint(q, raw); if(h) fb.appendChild(para('', h));
+    }
+    play(ok);
+    renderDots($('#dots'), false);
+    $('#checkBtn').hidden = true; $('#nextBtn').hidden = false; $('#accentBtn').disabled = true;
+    $('#nextBtn').focus();
+    if(S.mode === 'defi' && ok){ const idx = S.i; setTimeout(() => { if(S && S.i === idx && S.answered) next(true); }, 650); }
+  }
+  function next(force){
+    if(!S || !S.answered) return;
+    if(!force && performance.now() - S.lock < 200) return;
+    S.i++;
+    if(S.i >= S.qs.length) finish(); else renderQ();
+  }
+  $('#checkBtn').addEventListener('click', check);
+  $('#nextBtn').addEventListener('click', () => next());
+  $('#accentBtn').addEventListener('mousedown', e => e.preventDefault());
+  $('#accentBtn').addEventListener('click', () => {
+    const inp = $('#answer'); if(!inp || inp.readOnly) return;
+    const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a;
+    inp.setRangeText('ê', a, b, 'end'); inp.focus();
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Enter' && S && S.answered && !$('#game').hidden && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT'){ e.preventDefault(); next(); }
+  });
+  $('#quitBtn').addEventListener('click', goHome);
+
+  /* ---------- results ---------- */
+  function finish(){
+    const elapsed = S.mode === 'defi' ? (performance.now() - S.t0) / 1000 : null;
+    stopTimer();
+    const total = S.qs.length, r = S.score / total;
+    $('#grade').textContent = S.score + '/' + total;
+    $('#comment').textContent = r === 1 ? 'Parfait\u00a0!' : r >= .8 ? 'Très bien\u00a0!' : r >= .6 ? 'Bien, continue\u00a0!' : r >= .4 ? 'Tu progresses\u00a0!' : 'Courage, revois les tableaux\u00a0!';
+    $('#rmeta').textContent = MODE_NAMES[S.mode] + (elapsed != null ? ', en ' + fmtTime(elapsed) : '');
+    let isNew = false;
+    if(S.mode !== 'err'){
+      const rec = store.get('rec', {}); const cur = rec[S.mode];
+      const better = !cur || S.score > cur.score || (S.mode === 'defi' && S.score === cur.score && elapsed < cur.time);
+      if(better){ rec[S.mode] = {score:S.score, total, time:elapsed}; store.set('rec', rec); isNew = !!cur; }
+    }
+    $('#newrec').hidden = !isNew;
+    renderDots($('#endDots'), false);
+    const list = $('#errs'); list.innerHTML = '';
+    S.wrong.forEach(q => {
+      const li = document.createElement('li');
+      const s = document.createElement('p'); s.className = 's';
+      s.append(q.subj + (q.elide ? '' : ' '));
+      const st = document.createElement('strong'); st.textContent = q.expected; s.append(st, ' ' + q.compl + '.');
+      const w = document.createElement('p'); w.className = 'was'; w.append('Tu avais écrit\u00a0: ');
+      const del = document.createElement('s'); del.textContent = q.typed; w.appendChild(del);
+      li.append(s, w); list.appendChild(li);
+    });
+    $('#errBox').hidden = !S.wrong.length;
+    $('#replayErrBtn').hidden = !S.wrong.length;
+    $('#replayBtn').classList.toggle('primary', !S.wrong.length);
+    show('end');
+    (S.wrong.length ? $('#replayErrBtn') : $('#replayBtn')).focus();
+  }
+  $('#replayErrBtn').addEventListener('click', () => {
+    const qs = shuffle(S.wrong.map(q => makeQ(q.v, q.p, q.level)));
+    start('err', S.verbs, qs);
+  });
+  $('#replayBtn').addEventListener('click', () => {
+    if(S.mode === 'err') start('err', S.verbs, shuffle(S.qs.map(q => makeQ(q.v, q.p, q.level))));
+    else start(S.mode, S.verbs);
+  });
+  $('#endReviewBtn').addEventListener('click', openReview);
+  $('#endMenuBtn').addEventListener('click', goHome);
+
+  /* ---------- tables ---------- */
+  function openReview(){
+    stopTimer();
+    const box = $('#tables'); box.innerHTML = '';
+    ORDER.forEach(k => {
+      const v = V[k];
+      const card = document.createElement('article'); card.className = 'vt';
+      const h = document.createElement('h3'); h.textContent = v.inf;
+      const g = document.createElement('p'); g.className = 'grp'; g.textContent = v.grp;
+      const tb = document.createElement('table');
+      v.parts.forEach((pt, p) => {
+        const tr = tb.insertRow();
+        const a = tr.insertCell(); a.className = 'pr'; a.textContent = p === 0 ? (k === 'avoir' ? 'j’' : 'je') : P_LABEL[p];
+        const b = tr.insertCell();
+        if(pt[1] === ''){ const s = document.createElement('span'); s.className = 'sp'; s.textContent = pt[0]; b.appendChild(s); }
+        else { b.append(pt[0]); const e = document.createElement('span'); e.className = 'e'; e.textContent = pt[1]; b.appendChild(e); }
+      });
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn small';
+      btn.textContent = 'M’entraîner avec ce verbe';
+      btn.addEventListener('click', () => start('n1', [k]));
+      card.append(h, g, tb, btn); box.appendChild(card);
+    });
+    show('review');
+  }
+  $('#reviewBack').addEventListener('click', goHome);
+
+  applyPrefs(); goHome();
+})();
+</script>
+<script>
+(function(){ var m=location.hash.match(/^#((?:ce|cm)[12](?:-[1-4])?|club)$/i); if(m) document.getElementById('portalLink').href='../index.html#'+m[1].toLowerCase(); })();
+</script>
+</body>
+</html>

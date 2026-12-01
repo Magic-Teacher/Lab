@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Les cartes binaires</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Space+Mono&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+  --bg:#0B0918; --card:#15122B; --card2:#1D1940; --ink:#F1ECFF; --soft:#C9C1EC;
+  --acc:#B08CFF; --good:#6FEA9E; --bad:#FF7A85;
+  --font:'Andika',Verdana,serif;
+  --magic:'Uncial Antiqua',Georgia,serif;
+  --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:19px;line-height:1.5;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:8px}
+.floor{position:fixed;left:50%;top:20vh;width:980px;height:980px;margin-left:-490px;border-radius:50%;border:1px solid rgba(176,140,255,.12);pointer-events:none}
+.wrap{position:relative;max-width:1020px;margin:0 auto;padding:24px 20px 60px}
+
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:20px}
+.pill{font:inherit;font-weight:700;font-size:.95rem;color:var(--ink);background:transparent;border:1.5px solid rgba(241,236,255,.35);border-radius:999px;padding:8px 18px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.pill:hover{border-color:var(--ink)}
+.bar .spacer{margin-right:auto}
+.seg{display:inline-flex;border:1.5px solid rgba(241,236,255,.35);border-radius:999px;overflow:hidden}
+.seg button{font:inherit;font-size:.9rem;font-weight:700;background:transparent;color:var(--soft);border:0;padding:8px 14px;min-height:42px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+h1{font-family:var(--magic);font-weight:400;font-size:clamp(34px,6vw,54px);line-height:1.1;margin:8px 0 6px;text-align:center;text-shadow:0 0 20px rgba(79,227,232,.4),0 0 40px rgba(176,140,255,.3)}
+.lead{text-align:center;color:var(--soft);margin:0 0 26px;font-size:1.1rem}
+h2{font-family:var(--magic);font-weight:400;font-size:30px;line-height:1.15;margin:0 0 12px;color:var(--acc)}
+
+/* results */
+.result{text-align:center}
+.grade{display:inline-block;font-family:var(--magic);font-size:72px;line-height:1;color:var(--acc);border:4px solid var(--acc);border-radius:50%;padding:22px 28px;margin:10px 0 14px;box-shadow:0 0 30px var(--accg)}
+.comment{font-family:var(--magic);font-size:2rem;margin:0 0 6px}
+.newrec{display:inline-block;background:var(--acc);color:var(--bg);font-weight:700;border-radius:999px;padding:4px 14px;margin:6px 0}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
+.btn{font:inherit;font-weight:700;font-size:1.05rem;border-radius:999px;padding:12px 24px;min-height:50px;cursor:pointer;border:2px solid var(--acc);background:transparent;color:var(--ink)}
+.btn.primary{background:var(--acc);color:var(--bg)}
+
+
+/* menu cards */
+.levels{display:flex;justify-content:center;margin:0 0 26px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{font:inherit;text-align:left;color:var(--ink);background:var(--card);border:2px solid rgba(241,236,255,.14);border-radius:20px;padding:22px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,box-shadow .2s,transform .2s}
+.card:hover,.card:focus-visible{border-color:var(--acc);box-shadow:0 0 24px var(--accg);transform:translateY(-2px)}
+.card .em{font-size:40px;line-height:1}
+.card .t{font-weight:700;font-size:1.3rem}
+.card .d{color:var(--soft);font-size:1rem}
+.card .rec{color:var(--acc);font-size:.95rem;font-weight:700}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:16px;height:16px;border-radius:4px;border:2px solid rgba(241,236,255,.25)}
+.dot.cur{border-color:var(--acc)}
+.dot.ok{background:var(--good);border-color:var(--good)}
+.dot.ko{background:var(--bad);border-color:var(--bad)}
+.dot.meh{background:#FFD43B;border-color:#FFD43B}
+.count{color:var(--soft);font-size:.95rem}
+.tip{background:var(--card2);border-radius:16px;padding:14px 18px;margin:0 0 18px;color:var(--soft)}
+
+/* the binary cards */
+.stage{background:var(--card);border:2px solid var(--acc);border-radius:24px;padding:24px 18px;box-shadow:0 0 30px var(--accg);text-align:center}
+.goal{font-size:1.2rem;color:var(--soft);margin:0 0 4px}
+.goal b{display:block;font-size:clamp(44px,8vw,70px);line-height:1.1;color:var(--ink);font-weight:700}
+.row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(6px,1.4vw,14px);max-width:calc(var(--n) * 118px);margin:16px auto 6px}
+.bc{font:inherit;position:relative;aspect-ratio:3/4;border-radius:12px;border:2px solid #9C93C9;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .25s ease,background-color .25s ease,box-shadow .25s ease}
+.bc.up{background:#F7F5FF;color:#15122B;box-shadow:0 0 18px var(--accg)}
+.bc.down{background:#221D45;color:#F1ECFF;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 6px,transparent 6px 12px)}
+.bc:hover{transform:translateY(-3px)}
+.bc[disabled]{cursor:default;transform:none}
+.bc .v{position:absolute;top:6px;left:0;right:0;font-size:clamp(12px,1.6vw,15px);font-weight:700;opacity:.75}
+.bc svg{width:78%;height:auto;margin-top:12px}
+.bc .back{font-family:var(--mono);font-size:clamp(20px,3vw,30px);opacity:.5}
+.col{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.bit{font-family:var(--mono);font-size:clamp(22px,3.6vw,34px);font-weight:400;color:var(--acc);text-align:center}
+@media (max-width:640px){ .row[style*="--n:8"]{grid-template-columns:repeat(4,minmax(0,1fr));max-width:420px} .row[style*="--n:5"]{max-width:100%} }
+.total{margin-top:12px;font-size:1.2rem;color:var(--soft)}
+.total b{color:var(--ink);font-size:1.6rem}
+.answer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:18px}
+.answer input{font:inherit;font-size:1.8rem;width:7ch;text-align:center;color:#15122B;background:#F7F5FF;border:3px solid #9C93C9;border-radius:12px;padding:6px 10px}
+.answer input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px var(--accg)}
+.answer input.word{width:12ch;text-transform:uppercase}
+.code{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px;margin:10px 0 4px}
+.code span{font-family:var(--mono);font-size:clamp(20px,3.4vw,30px);letter-spacing:.12em;background:var(--card2);border-radius:10px;padding:6px 12px}
+.secret-how{color:var(--soft);margin:4px 0 2px}
+.secret-ex{display:inline-block;background:var(--card2);border-radius:12px;padding:8px 14px;margin:8px 0 4px}
+.groups{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:16px 0 4px}
+.g5{background:var(--card2);border:2px solid rgba(241,236,255,.15);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.g5.done{border-color:var(--good);box-shadow:0 0 16px rgba(111,234,158,.35)}
+.g5 .vals,.g5 .digs{display:grid;grid-template-columns:repeat(5,2.1em);text-align:center}
+.g5 .vals span{font-size:.8rem;color:var(--soft)}
+.g5 .digs span{font-family:var(--mono);font-size:1.6rem;color:rgba(241,236,255,.35)}
+.g5 .digs span.on{color:var(--acc)}
+.g5 label{display:flex;align-items:center;gap:6px;font-size:1.1rem;color:var(--soft)}
+.g5 input{font:inherit;font-size:1.3rem;text-align:center;color:#15122B;background:#F7F5FF;border:3px solid #9C93C9;border-radius:10px;padding:2px 4px;width:3.2em}
+.g5 input.let{width:2.2em;text-transform:uppercase}
+.g5 input.ok{border-color:var(--good);background:#E3FBEA}
+.g5 input.ko{border-color:var(--bad)}
+.alpha{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:18px 0 0;font-size:.95rem;color:var(--soft)}
+.alpha span{background:var(--card2);border-radius:8px;padding:4px 0}
+.alpha b{color:var(--ink);font-weight:400}
+.fb{min-height:3em;margin-top:14px;font-size:1.15rem;font-weight:700}
+.fb.ok{color:var(--good)}
+.fb.ko{color:var(--bad)}
+.fb .sub{display:block;font-weight:400;color:var(--soft);font-size:1rem;margin-top:4px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="floor" aria-hidden="true"></div>
+<div class="wrap">
+  <nav class="bar">
+    <a class="pill" id="portal" href="../index.html">‹ Portail</a>
+    <button type="button" class="pill" id="menuBtn" hidden>Menu</button>
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Langue / Language">
+      <button type="button" data-lang="fr">Français</button>
+      <button type="button" data-lang="en">English</button>
+    </div>
+  </nav>
+  <main id="app"></main>
+</div>
+<script src="../liens.js"></script>
+<script src="outils.js"></script>
+<script>
+(function(){
+  const TX = {
+    fr: {
+      title: 'Les cartes binaires', lead: 'Les ordinateurs comptent avec seulement deux chiffres\u00a0: 0 et 1.',
+      cards: n => n + ' cartes', upTo: m => '0 à ' + m, levels: 'Nombre de cartes',
+      explore: 'Découvrir', exploreD: 'Retourne les cartes et observe le nombre.',
+      build: 'Fabrique le nombre', buildD: '10 nombres à fabriquer avec les cartes.',
+      read: 'Lis le code', readD: '10 codes binaires à traduire en nombres.',
+      secret: 'Message secret', secretD: 'Décode des mots écrits en binaire.',
+      record: s => 'Record\u00a0: ' + s,
+      tipExplore: 'Clique sur une carte pour la retourner. Carte visible = 1, carte cachée = 0. Que remarques-tu sur le nombre de points de chaque carte\u00a0?',
+      number: 'Nombre', make: 'Fabrique le nombre', readIt: 'Quel nombre ce code représente-t-il\u00a0?',
+      check: 'Vérifier', next: 'Suivant', help: 'Indice',
+      helpText: 'Commence par la plus grande carte qui ne dépasse pas le nombre.',
+      tooMuch: 'Trop grand\u00a0! Retourne une carte.', exact: 'Bravo, c’est exactement ça\u00a0!',
+      perfect: 'Parfait\u00a0: le moins de gestes possible\u00a0!', notYet: 'Pas encore… compte les points des cartes visibles.',
+      wrongN: n => 'Ce n’est pas ça. Le code vaut ' + n + '.',
+      q: (i, n) => i + ' sur ' + n,
+      secretAsk: 'Chaque groupe de 5 chiffres cache une lettre.',
+      secretHow: '<b>1.</b> Additionne les valeurs au-dessus des 1. <b>2.</b> Trouve la lettre qui porte ce numéro (A = 1, B = 2…).',
+      secretEx: 'Exemple\u00a0: 00011 → 2 + 1 = 3 → la 3ᵉ lettre est <b>C</b>.',
+      reveal: 'Voir la réponse', wordIs: w => 'Bravo\u00a0! Le mot est ' + w + '\u00a0!', answerIs: w => 'La réponse était ' + w + '.',
+      word: 'Le mot', wrongW: w => 'Presque\u00a0! Le mot était ' + w + '.',
+      score: 'Ton score', again: 'Rejouer', menu: 'Menu', newRec: 'Nouveau record\u00a0!',
+      comment: r => r === 1 ? 'Parfait\u00a0!' : r >= .8 ? 'Très bien\u00a0!' : r >= .6 ? 'Bien, continue\u00a0!' : 'Entraîne-toi encore\u00a0!',
+      words: ['CHAT', 'LAB', 'CODE', 'ROBOT', 'PIXEL', 'BINAIRE'], portal: '‹ Portail', cardLabel: (v, up) => 'Carte ' + v + (up ? ', visible' : ', cachée')
+    },
+    en: {
+      title: 'Binary cards', lead: 'Computers count with only two digits: 0 and 1.',
+      cards: n => n + ' cards', upTo: m => '0 to ' + m, levels: 'Number of cards',
+      explore: 'Explore', exploreD: 'Flip the cards and watch the number.',
+      build: 'Build the number', buildD: '10 numbers to build with the cards.',
+      read: 'Read the code', readD: '10 binary codes to turn into numbers.',
+      secret: 'Secret message', secretD: 'Decode words written in binary.',
+      record: s => 'Best: ' + s,
+      tipExplore: 'Click a card to flip it. Face up = 1, face down = 0. What do you notice about the number of dots on each card?',
+      number: 'Number', make: 'Build the number', readIt: 'What number is this code?',
+      check: 'Check', next: 'Next', help: 'Hint',
+      helpText: 'Start with the biggest card that is not more than the number.',
+      tooMuch: 'Too big! Flip a card back.', exact: 'Well done, that’s exactly it!',
+      perfect: 'Perfect: the fewest flips possible!', notYet: 'Not yet… count the dots on the face-up cards.',
+      wrongN: n => 'Not quite. The code is ' + n + '.',
+      q: (i, n) => i + ' of ' + n,
+      secretAsk: 'Each group of 5 digits hides one letter.',
+      secretHow: '<b>1.</b> Add up the values above the 1s. <b>2.</b> Find the letter with that number (A = 1, B = 2…).',
+      secretEx: 'Example: 00011 → 2 + 1 = 3 → the 3rd letter is <b>C</b>.',
+      reveal: 'Show the answer', wordIs: w => 'Well done! The word is ' + w + '!', answerIs: w => 'The answer was ' + w + '.',
+      word: 'The word', wrongW: w => 'Almost! The word was ' + w + '.',
+      score: 'Your score', again: 'Play again', menu: 'Menu', newRec: 'New best score!',
+      comment: r => r === 1 ? 'Perfect!' : r >= .8 ? 'Very good!' : r >= .6 ? 'Good, keep going!' : 'Keep practicing!',
+      words: ['CAT', 'LAB', 'CODE', 'ROBOT', 'PIXEL', 'BINARY'], portal: '‹ Portal', cardLabel: (v, up) => 'Card ' + v + (up ? ', face up' : ', face down')
+    }
+  };
+
+  /* class, language and color come from the portal link (#cm1-3) */
+  const m = location.hash.match(/^#((ce|cm)([12])(?:-([1-4]))?|club)$/i);
+  const classId = m ? m[1].toLowerCase() : '';
+  const levelId = m && m[2] ? (m[2] + m[3]).toLowerCase() : '';
+  const intl = (typeof SECTION_INTERNATIONALE !== 'undefined' ? SECTION_INTERNATIONALE : ['ce1-1', 'ce2-1', 'cm1-1', 'cm2-1']).map(x => String(x).toLowerCase());
+  const store = { get(k){ try{ return localStorage.getItem('binaire-' + k); }catch(e){ return null; } }, set(k, v){ try{ localStorage.setItem('binaire-' + k, v); }catch(e){} } };
+  let lang = classId ? (intl.includes(classId) ? 'en' : 'fr') : (store.get('lang') || 'fr');
+  let n = { ce1: 4, ce2: 4, cm1: 5, cm2: 8 }[levelId] || (classId === 'club' ? 8 : Number(store.get('n') || 4));
+  let accent = '#B08CFF';
+  if(typeof NIVEAUX !== 'undefined'){ const nv = NIVEAUX.find(x => x.id === levelId); if(nv) accent = nv.couleur; }
+  if(classId === 'club' && typeof CLUB !== 'undefined') accent = CLUB.couleur;
+  const rgba = (hex, a) => { const v = parseInt(hex.replace('#', ''), 16); return 'rgba(' + (v >> 16 & 255) + ',' + (v >> 8 & 255) + ',' + (v & 255) + ',' + a + ')'; };
+  document.documentElement.style.setProperty('--acc', accent);
+  document.documentElement.style.setProperty('--accg', rgba(accent, .35));
+  if(classId) document.getElementById('portal').href = '../index.html#' + classId;
+
+  const app = document.getElementById('app');
+  const t = () => TX[lang];
+  const STEPS = [
+    { id: 'explore', fr: 'retourne toutes les cartes dans Découvrir', en: 'flip every card in Explore' },
+    { id: 'build4',  fr: '8/10 à Fabrique le nombre (4 cartes)', en: '8/10 in Build the number (4 cards)' },
+    { id: 'read4',   fr: '8/10 à Lis le code (4 cartes)', en: '8/10 in Read the code (4 cards)' },
+    { id: 'build5',  fr: '8/10 à Fabrique le nombre (5 cartes ou plus)', en: '8/10 in Build the number (5+ cards)' },
+    { id: 'read8',   fr: '8/10 à Lis le code (8 cartes)', en: '8/10 in Read the code (8 cards)' },
+    { id: 'secret',  fr: '4/5 au Message secret', en: '4/5 in Secret message' }
+  ];
+  const L = window.LabOutils;
+  const award = id => { if(L) L.award('binaire', STEPS, id, lang); };
+  const VOICE = '.lead, .tip, .goal, .secret-how, .secret-ex';
+  const values = () => Array.from({ length: n }, (_, i) => 2 ** (n - 1 - i));      // biggest card on the left
+  const maxOf = k => 2 ** k - 1;
+  const bin = (v, k) => v.toString(2).padStart(k, '0');
+  const ones = v => v.toString(2).split('').filter(c => c === '1').length;
+  const shuffle = a => { for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+
+  function dotsSVG(v){
+    const cols = v <= 2 ? v : v <= 4 ? 2 : v <= 16 ? 4 : v <= 64 ? 8 : 16;
+    const rows = Math.ceil(v / cols);
+    const cell = 100 / Math.max(cols, rows * 0.9);
+    const r = Math.min(cell * 0.36, 12);
+    const w = cols * cell, h = rows * cell;
+    let s = '';
+    for(let i = 0; i < v; i++){ const x = (i % cols) * cell + cell / 2, y = Math.floor(i / cols) * cell + cell / 2; s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '"/>'; }
+    return '<svg viewBox="0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1) + '" aria-hidden="true" fill="' + accent + '">' + s + '</svg>';
+  }
+  function cardsHTML(state, clickable){
+    return '<div class="row" style="--n:' + n + '">' + values().map((v, i) =>
+      '<div class="col"><button type="button" class="bc ' + (state[i] ? 'up' : 'down') + '" data-i="' + i + '"' + (clickable ? '' : ' disabled') +
+      ' aria-pressed="' + !!state[i] + '" aria-label="' + t().cardLabel(v, state[i]) + '"><span class="v">' + v + '</span>' +
+      (state[i] ? dotsSVG(v) : '') + '</button><span class="bit" aria-hidden="true">' + (state[i] ? 1 : 0) + '</span></div>').join('') + '</div>';
+  }
+  const sum = state => values().reduce((a, v, i) => a + (state[i] ? v : 0), 0);
+
+  let screen = 'menu';
+  function show(name, html){
+    screen = name; app.innerHTML = html;
+    if(L) L.voice(app, VOICE, lang);
+    document.getElementById('menuBtn').hidden = name === 'menu';
+    document.getElementById('portal').textContent = t().portal;
+    document.documentElement.lang = lang; document.title = t().title;
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; store.set('lang', lang); screen === 'explore' ? explore() : menu(); }));
+  document.getElementById('menuBtn').addEventListener('click', menu);
+
+  /* ---------- menu ---------- */
+  function menu(){
+    const rec = k => store.get(k + '-' + n);
+    const opts = [4, 5, 8];
+    show('menu', '<h1>' + t().title + '</h1><p class="lead">' + t().lead + '</p>' + (L ? L.badge('binaire', STEPS, lang) : '') +
+      '<div class="levels"><div class="seg" role="group" aria-label="' + t().levels + '">' +
+        opts.map(k => '<button type="button" data-n="' + k + '" aria-pressed="' + (n === k) + '">' + t().cards(k) + ' · ' + t().upTo(maxOf(k)) + '</button>').join('') +
+      '</div></div><div class="cards">' +
+        '<button type="button" class="card" data-go="explore"><span class="em">🔍</span><span class="t">' + t().explore + '</span><span class="d">' + t().exploreD + '</span></button>' +
+        '<button type="button" class="card" data-go="build"><span class="em">🧱</span><span class="t">' + t().build + '</span><span class="d">' + t().buildD + '</span>' + (rec('build') ? '<span class="rec">' + t().record(rec('build') + '/10') + '</span>' : '') + '</button>' +
+        '<button type="button" class="card" data-go="read"><span class="em">👀</span><span class="t">' + t().read + '</span><span class="d">' + t().readD + '</span>' + (rec('read') ? '<span class="rec">' + t().record(rec('read') + '/10') + '</span>' : '') + '</button>' +
+        (n >= 5 ? '<button type="button" class="card" data-go="secret"><span class="em">🕵️</span><span class="t">' + t().secret + '</span><span class="d">' + t().secretD + '</span>' + (store.get('secret') ? '<span class="rec">' + t().record(store.get('secret') + '/5') + '</span>' : '') + '</button>' : '') +
+      '</div>');
+    app.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => { n = Number(b.dataset.n); store.set('n', n); menu(); }));
+    app.querySelector('[data-go="explore"]').addEventListener('click', explore);
+    app.querySelector('[data-go="build"]').addEventListener('click', () => startRound('build'));
+    app.querySelector('[data-go="read"]').addEventListener('click', () => startRound('read'));
+    const sb = app.querySelector('[data-go="secret"]'); if(sb) sb.addEventListener('click', startSecret);
+  }
+
+  /* ---------- explore ---------- */
+  let ex = [];
+  function explore(){
+    if(ex.length !== n) ex = Array(n).fill(false);
+    show('explore', '<p class="tip">' + t().tipExplore + '</p><div class="stage">' + cardsHTML(ex, true) +
+      '<p class="total">' + t().number + '\u00a0: <b>' + sum(ex) + '</b></p></div>');
+    app.querySelectorAll('.bc').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.i); ex[i] = !ex[i]; if(ex.every(Boolean)) award('explore'); explore(); app.querySelector('.bc[data-i="' + i + '"]').focus(); }));
+  }
+
+  /* ---------- build / read: 10 rounds ---------- */
+  let R = null;
+  function targets(){
+    const mx = maxOf(n), pool = [];
+    for(let v = 1; v <= mx; v++) pool.push(v);
+    let list = shuffle(pool).slice(0, 10);
+    if(n === 4){ list = list.slice(0, 10); }
+    return list;
+  }
+  function startRound(kind){ R = { kind, list: targets(), i: 0, score: 0, res: [] }; kind === 'build' ? buildQ() : readQ(); }
+  function progress(){ return '<div class="top"><div class="dots">' + R.list.map((_, k) => '<span class="dot' + (R.res[k] === true ? ' ok' : R.res[k] === false ? ' ko' : R.res[k] === 'meh' ? ' meh' : k === R.i ? ' cur' : '') + '"></span>').join('') + '</div><span class="count">' + t().q(R.i + 1, R.list.length) + '</span></div>'; }
+  function buildQ(){
+    const goal = R.list[R.i];
+    const state = Array(n).fill(false); let flips = 0, done = false, helped = false;
+    const draw = (msg, cls, sub) => {
+      show('build', progress() + '<div class="stage"><p class="goal">' + t().make + '<b>' + goal + '</b></p>' + cardsHTML(state, !done) +
+        '<p class="total">' + t().number + '\u00a0: <b>' + sum(state) + '</b></p>' +
+        '<div class="fb ' + (cls || '') + '" aria-live="polite">' + (msg || '') + (sub ? '<span class="sub">' + sub + '</span>' : '') + '</div>' +
+        '<div class="btns">' + (done ? '<button type="button" class="btn primary" id="nx">' + t().next + '</button>' : '<button type="button" class="btn" id="hp">' + t().help + '</button>') + '</div></div>');
+      app.querySelectorAll('.bc').forEach(b => b.addEventListener('click', () => {
+        if(done) return;
+        const i = Number(b.dataset.i); state[i] = !state[i]; flips++;
+        const s = sum(state);
+        if(s === goal){
+          done = true;
+          const perfect = flips === ones(goal) && !helped;
+          R.res[R.i] = perfect ? true : 'meh'; if(perfect) R.score++;
+          draw(t().exact, 'ok', perfect ? t().perfect : '');
+          document.getElementById('nx').focus();
+        } else if(s > goal) draw(t().tooMuch, 'ko');
+        else draw('', '');
+        const again = app.querySelector('.bc[data-i="' + i + '"]'); if(again && !done) again.focus();
+      }));
+      const nx = document.getElementById('nx'); if(nx) nx.addEventListener('click', nextRound);
+      const hp = document.getElementById('hp'); if(hp) hp.addEventListener('click', () => { helped = true; draw(t().helpText, '', ''); });
+    };
+    draw();
+  }
+  function readQ(){
+    const goal = R.list[R.i];
+    const state = bin(goal, n).split('').map(c => c === '1');
+    let done = false;
+    show('read', progress() + '<div class="stage"><p class="goal">' + t().readIt + '</p>' + cardsHTML(state, false) +
+      '<div class="answer"><input id="ans" inputmode="numeric" autocomplete="off" aria-label="' + t().number + '"><button type="button" class="btn primary" id="ck">' + t().check + '</button></div>' +
+      '<div class="fb" id="fb" aria-live="polite"></div><div class="btns" id="nxw"></div></div>');
+    const ans = document.getElementById('ans'); ans.focus();
+    const check = () => {
+      if(done){ nextRound(); return; }
+      const v = parseInt(ans.value, 10); if(isNaN(v)) return;
+      done = true; ans.readOnly = true;
+      const ok = v === goal; R.res[R.i] = ok; if(ok) R.score++;
+      const fb = document.getElementById('fb'); fb.className = 'fb ' + (ok ? 'ok' : 'ko');
+      fb.innerHTML = ok ? t().exact : t().wrongN(goal) + '<span class="sub">' + values().filter((_, i) => state[i]).join(' + ') + ' = ' + goal + '</span>';
+      document.getElementById('ck').hidden = true;
+      document.getElementById('nxw').innerHTML = '<button type="button" class="btn primary" id="nx">' + t().next + '</button>';
+      document.getElementById('nx').addEventListener('click', nextRound); document.getElementById('nx').focus();
+    };
+    document.getElementById('ck').addEventListener('click', check);
+    ans.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); check(); } });
+  }
+  function nextRound(){ R.i++; if(R.i >= R.list.length) finish(R.kind + '-' + n, R.score, R.list.length); else (R.kind === 'build' ? buildQ() : readQ()); }
+
+  /* ---------- secret messages (5 bits per letter) ---------- */
+  let S = null;
+  function startSecret(){ S = { list: shuffle(t().words.slice()).slice(0, 5), i: 0, score: 0, res: [] }; secretQ(); }
+  function secretQ(){
+    const w = S.list[S.i];
+    const letters = w.split('');
+    const nums = letters.map(ch => ch.charCodeAt(0) - 64);
+    const codes = nums.map(v => bin(v, 5));
+    let done = false, revealed = false;
+    const alpha = Array.from({ length: 26 }, (_, i) => '<span><b>' + String.fromCharCode(65 + i) + '</b> = ' + (i + 1) + '</span>').join('');
+    const groups = codes.map((c, g) =>
+      '<div class="g5" id="g' + g + '"><div class="vals"><span>16</span><span>8</span><span>4</span><span>2</span><span>1</span></div>' +
+      '<div class="digs">' + c.split('').map(d => '<span' + (d === '1' ? ' class="on"' : '') + '>' + d + '</span>').join('') + '</div>' +
+      '<label>= <input class="num" data-g="' + g + '" inputmode="numeric" autocomplete="off" aria-label="' + t().number + ' ' + (g + 1) + '"></label>' +
+      '<label>→ <input class="let" data-g="' + g + '" maxlength="1" autocomplete="off" spellcheck="false" aria-label="' + t().word + ' ' + (g + 1) + '"></label></div>').join('');
+    show('secret', '<div class="top"><div class="dots">' + S.list.map((_, k) => '<span class="dot' + (S.res[k] === true ? ' ok' : S.res[k] === false ? ' ko' : k === S.i ? ' cur' : '') + '"></span>').join('') + '</div><span class="count">' + t().q(S.i + 1, S.list.length) + '</span></div>' +
+      '<div class="stage"><p class="goal">' + t().secretAsk + '</p><p class="secret-how">' + t().secretHow + '</p><span class="secret-ex">' + t().secretEx + '</span>' +
+      '<div class="groups">' + groups + '</div>' +
+      '<div class="fb" id="fb" aria-live="polite"></div><div class="btns" id="nxw"><button type="button" class="btn" id="rv">' + t().reveal + '</button></div>' +
+      '<div class="alpha" aria-hidden="true">' + alpha + '</div></div>');
+    const finish1 = ok => {
+      done = true; S.res[S.i] = ok; if(ok) S.score++;
+      const fb = document.getElementById('fb'); fb.className = 'fb ' + (ok ? 'ok' : 'ko'); fb.textContent = ok ? t().wordIs(w) : t().answerIs(w);
+      app.querySelectorAll('.g5 input').forEach(inp => inp.readOnly = true);
+      document.getElementById('nxw').innerHTML = '<button type="button" class="btn primary" id="nx">' + t().next + '</button>';
+      document.getElementById('nx').addEventListener('click', nextSecret); document.getElementById('nx').focus();
+    };
+    const checkAll = () => {
+      if(done) return;
+      let allLetters = true;
+      letters.forEach((ch, g) => {
+        const ni = app.querySelector('.num[data-g="' + g + '"]'), li = app.querySelector('.let[data-g="' + g + '"]');
+        const nv = ni.value.trim(), lv = li.value.trim().toUpperCase();
+        ni.classList.toggle('ok', nv !== '' && Number(nv) === nums[g]); ni.classList.toggle('ko', nv !== '' && Number(nv) !== nums[g]);
+        li.classList.toggle('ok', lv === ch); li.classList.toggle('ko', lv !== '' && lv !== ch);
+        document.getElementById('g' + g).classList.toggle('done', lv === ch);
+        if(lv !== ch) allLetters = false;
+      });
+      if(allLetters) finish1(!revealed);
+    };
+    app.querySelectorAll('.g5 input').forEach(inp => inp.addEventListener('input', () => {
+      checkAll();
+      // move on to the next box once this one is right
+      if(inp.classList.contains('ok')){
+        const all = [...app.querySelectorAll('.g5 input')]; const nx = all[all.indexOf(inp) + 1];
+        if(nx && !done) nx.focus();
+      }
+    }));
+    document.getElementById('rv').addEventListener('click', () => {
+      if(done) return; revealed = true;
+      letters.forEach((ch, g) => { app.querySelector('.num[data-g="' + g + '"]').value = nums[g]; app.querySelector('.let[data-g="' + g + '"]').value = ch; });
+      checkAll();
+    });
+    app.querySelector('.g5 input').focus();
+  }
+  function nextSecret(){ S.i++; if(S.i >= S.list.length) finish('secret', S.score, S.list.length); else secretQ(); }
+
+  /* ---------- results ---------- */
+  function finish(key, score, total){
+    const best = Number(store.get(key) || 0), isNew = score > best;
+    if(isNew) store.set(key, score);
+    if(score >= 8){ if(key === 'build-4') award('build4'); if(key === 'read-4') award('read4'); if(key === 'build-5' || key === 'build-8') award('build5'); if(key === 'read-8') award('read8'); }
+    if(key === 'secret' && score >= 4) award('secret');
+    show('end', '<div class="result"><div class="grade">' + score + '/' + total + '</div><p class="comment">' + t().comment(score / total) + '</p>' +
+      (isNew && best ? '<span class="newrec">' + t().newRec + '</span>' : '') +
+      '<div class="actions"><button type="button" class="btn primary" id="again">' + t().again + '</button><button type="button" class="btn" id="back">' + t().menu + '</button></div></div>');
+    document.getElementById('again').addEventListener('click', () => key === 'secret' ? startSecret() : startRound(key.split('-')[0]));
+    document.getElementById('back').addEventListener('click', menu);
+  }
+
+  menu();
+})();
+</script>
+</body>
+</html>

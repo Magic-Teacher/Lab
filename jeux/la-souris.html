@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>La souris</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Space+Mono&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+  --bg:#0B0918; --card:#15122B; --card2:#1D1940; --ink:#F1ECFF; --soft:#C9C1EC;
+  --acc:#B08CFF; --good:#6FEA9E; --bad:#FF7A85;
+  --font:'Andika',Verdana,serif;
+  --magic:'Uncial Antiqua',Georgia,serif;
+  --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:19px;line-height:1.5;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:8px}
+.floor{position:fixed;left:50%;top:20vh;width:980px;height:980px;margin-left:-490px;border-radius:50%;border:1px solid rgba(176,140,255,.12);pointer-events:none}
+.wrap{position:relative;max-width:1020px;margin:0 auto;padding:24px 20px 60px}
+
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:20px}
+.pill{font:inherit;font-weight:700;font-size:.95rem;color:var(--ink);background:transparent;border:1.5px solid rgba(241,236,255,.35);border-radius:999px;padding:8px 18px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.pill:hover{border-color:var(--ink)}
+.bar .spacer{margin-right:auto}
+.seg{display:inline-flex;border:1.5px solid rgba(241,236,255,.35);border-radius:999px;overflow:hidden}
+.seg button{font:inherit;font-size:.9rem;font-weight:700;background:transparent;color:var(--soft);border:0;padding:8px 14px;min-height:42px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+h1{font-family:var(--magic);font-weight:400;font-size:clamp(34px,6vw,54px);line-height:1.1;margin:8px 0 6px;text-align:center;text-shadow:0 0 20px rgba(79,227,232,.4),0 0 40px rgba(176,140,255,.3)}
+.lead{text-align:center;color:var(--soft);margin:0 0 26px;font-size:1.1rem}
+h2{font-family:var(--magic);font-weight:400;font-size:30px;line-height:1.15;margin:0 0 12px;color:var(--acc)}
+
+/* results */
+.result{text-align:center}
+.grade{display:inline-block;font-family:var(--magic);font-size:72px;line-height:1;color:var(--acc);border:4px solid var(--acc);border-radius:50%;padding:22px 28px;margin:10px 0 14px;box-shadow:0 0 30px var(--accg)}
+.comment{font-family:var(--magic);font-size:2rem;margin:0 0 6px}
+.newrec{display:inline-block;background:var(--acc);color:var(--bg);font-weight:700;border-radius:999px;padding:4px 14px;margin:6px 0}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
+.btn{font:inherit;font-weight:700;font-size:1.05rem;border-radius:999px;padding:12px 24px;min-height:50px;cursor:pointer;border:2px solid var(--acc);background:transparent;color:var(--ink)}
+.btn.primary{background:var(--acc);color:var(--bg)}
+
+
+/* menu cards */
+.levels{display:flex;justify-content:center;margin:0 0 26px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{font:inherit;text-align:left;color:var(--ink);background:var(--card);border:2px solid rgba(241,236,255,.14);border-radius:20px;padding:22px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,box-shadow .2s,transform .2s}
+.card:hover,.card:focus-visible{border-color:var(--acc);box-shadow:0 0 24px var(--accg);transform:translateY(-2px)}
+.card .em{font-size:40px;line-height:1}
+.card .t{font-weight:700;font-size:1.3rem}
+.card .d{color:var(--soft);font-size:1rem}
+.card .rec{color:var(--acc);font-size:.95rem;font-weight:700}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:16px;height:16px;border-radius:4px;border:2px solid rgba(241,236,255,.25)}
+.dot.cur{border-color:var(--acc)}
+.dot.ok{background:var(--good);border-color:var(--good)}
+.dot.ko{background:var(--bad);border-color:var(--bad)}
+.dot.meh{background:#FFD43B;border-color:#FFD43B}
+.count{color:var(--soft);font-size:.95rem}
+.tip{background:var(--card2);border-radius:16px;padding:14px 18px;margin:0 0 18px;color:var(--soft)}
+
+
+.stage{background:var(--card);border:2px solid var(--acc);border-radius:24px;padding:20px;box-shadow:0 0 30px var(--accg)}
+.ask{font-size:1.25rem;font-weight:700;margin:0 0 6px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+.hint{color:var(--soft);text-align:center;margin:0 0 12px;min-height:1.5em}
+.arena{position:relative;height:clamp(300px,48vh,440px);border-radius:18px;background:var(--card2);overflow:hidden;touch-action:none}
+.bubble{position:absolute;border-radius:50%;border:0;cursor:pointer;font-size:34px;line-height:1;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffffff 0 12%,var(--acc) 13% 100%);box-shadow:0 0 22px var(--accg)}
+.chests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:20px;height:100%;align-content:center}
+.chest{font:inherit;font-size:56px;line-height:1;background:var(--card);border:2px solid rgba(241,236,255,.2);border-radius:18px;padding:18px 0;cursor:pointer}
+.chest.open{border-color:var(--good);box-shadow:0 0 18px rgba(111,234,158,.4)}
+.wiggle{animation:wiggle .35s}
+@keyframes wiggle{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.tray{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;padding:14px;min-height:84px}
+.item{font-size:46px;line-height:1;width:72px;height:72px;display:grid;place-items:center;border-radius:16px;background:var(--card);border:2px solid rgba(241,236,255,.2);cursor:grab;touch-action:none;user-select:none}
+.item.dragging{position:fixed;z-index:40;pointer-events:none;cursor:grabbing;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.homes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 14px 14px}
+.home{border:3px dashed rgba(241,236,255,.3);border-radius:18px;min-height:150px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.home .hn{font-weight:700}
+.home .in{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:36px}
+.home.over{border-color:var(--acc);background:var(--accg)}
+.sentence{font-size:clamp(26px,4.6vw,40px);line-height:1.6;text-align:center;padding:30px 16px;user-select:text;-webkit-user-select:text;cursor:text}
+.sentence::selection,.sentence *::selection{background:var(--acc);color:#0B0918}
+.objects{display:flex;justify-content:center;align-items:center;height:100%}
+.obj{font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:2px solid transparent;border-radius:16px;padding:14px 20px;color:var(--ink);cursor:context-menu}
+.obj .ic{font-size:72px;line-height:1}
+.obj:hover{border-color:rgba(241,236,255,.3)}
+.ctx{position:absolute;z-index:5;background:#F7F5FF;color:#15122B;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.5);padding:6px;min-width:170px;display:flex;flex-direction:column}
+.ctx button{font:inherit;font-size:1.05rem;text-align:left;background:transparent;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;color:#15122B}
+.ctx button:hover,.ctx button:focus-visible{background:var(--acc);color:#0B0918}
+.won{display:grid;place-items:center;height:100%;text-align:center;font-size:1.4rem;font-weight:700;color:var(--good)}
+.won .big{font-size:64px}
+</style>
+</head>
+<body>
+<div class="floor" aria-hidden="true"></div>
+<div class="wrap">
+  <nav class="bar">
+    <a class="pill" id="portal" href="../index.html">‹ Portail</a>
+    <button type="button" class="pill" id="menuBtn" hidden>Menu</button>
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Langue / Language">
+      <button type="button" data-lang="fr">Français</button>
+      <button type="button" data-lang="en">English</button>
+    </div>
+  </nav>
+  <main id="app"></main>
+</div>
+<script src="../liens.js"></script>
+<script src="outils.js"></script>
+<script>(function(){
+  const L = window.LabOutils;
+  const IS_MAC = L ? L.IS_MAC : /mac/i.test(navigator.platform || '');
+  const TX = {
+    fr: {
+      title: 'La souris', lead: 'Clique, double-clique, glisse, sélectionne et fais un clic droit comme un pro.',
+      a: { click: ['Cliquer', 'Attrape 10 bulles.'], dbl: ['Double-cliquer', 'Ouvre les 6 cadeaux.'], drag: ['Glisser-déposer', 'Range chaque animal chez lui.'],
+           select: ['Sélectionner', 'Surligne le bon mot.'], right: ['Clic droit', 'Trouve le menu caché.'] },
+      done: 'réussi',
+      clickAsk: 'Clique sur chaque bulle\u00a0!', left: n => 'Encore ' + n,
+      dblAsk: 'Clique deux fois très vite sur chaque cadeau pour l’ouvrir\u00a0!', dblHint: 'Un seul clic… Clique deux fois, très vite\u00a0!',
+      dragAsk: 'Garde le bouton de la souris enfoncé, glisse l’animal jusqu’à sa maison, puis lâche.', dragNo: 'Ce n’est pas sa maison. Essaie encore\u00a0!',
+      homes: ['La mer 🌊', 'Le ciel ☁️', 'La ferme 🏡'],
+      selAsk: w => 'Sélectionne le mot «\u00a0' + w + '\u00a0» avec la souris.', selHint: 'Astuce\u00a0: clique deux fois sur un mot pour le sélectionner d’un coup.',
+      sentences: [['Le chat dort sur le canapé.', 'chat'], ['Le robot aime les pommes.', 'robot'], ['Nous allons au Lab ce matin.', 'Lab'], ['Mon ordinateur est très rapide.', 'ordinateur']],
+      rightAsk: (o, a) => 'Fais un clic droit sur «\u00a0' + o + '\u00a0», puis choisis «\u00a0' + a + '\u00a0».',
+      rightTip: IS_MAC ? 'Sur un Mac\u00a0: bouton droit de la souris, ou clic avec deux doigts sur le pavé, ou Ctrl + clic.' : 'Clic droit = le bouton de droite de la souris.',
+      leftClick: 'Ça, c’est un clic gauche. Utilise le clic droit\u00a0!', wrongItem: a => 'Pas celui-là\u00a0: choisis «\u00a0' + a + '\u00a0».',
+      menu: ['Ouvrir', 'Copier', 'Renommer', 'Supprimer'],
+      objects: [['📁', 'Mon dossier', 'Renommer'], ['🖼️', 'Ma photo', 'Copier'], ['📄', 'Brouillon', 'Supprimer'], ['🎵', 'Ma chanson', 'Ouvrir']],
+      bravo: 'Bravo\u00a0! Activité réussie\u00a0!', back: 'Retour au menu', portal: '‹ Portail', step: (i, n) => i + ' sur ' + n
+    },
+    en: {
+      title: 'The mouse', lead: 'Click, double-click, drag, select and right-click like a pro.',
+      a: { click: ['Click', 'Catch 10 bubbles.'], dbl: ['Double-click', 'Open the 6 presents.'], drag: ['Drag and drop', 'Take each animal home.'],
+           select: ['Select', 'Highlight the right word.'], right: ['Right-click', 'Find the hidden menu.'] },
+      done: 'done',
+      clickAsk: 'Click every bubble!', left: n => n + ' to go',
+      dblAsk: 'Click twice, very fast, on each present to open it!', dblHint: 'Just one click… Click twice, very fast!',
+      dragAsk: 'Hold the mouse button down, drag the animal to its home, then let go.', dragNo: 'That’s not its home. Try again!',
+      homes: ['The sea 🌊', 'The sky ☁️', 'The farm 🏡'],
+      selAsk: w => 'Select the word “' + w + '” with the mouse.', selHint: 'Tip: double-click a word to select it in one go.',
+      sentences: [['The cat sleeps on the sofa.', 'cat'], ['The robot likes apples.', 'robot'], ['We are going to the Lab this morning.', 'Lab'], ['My computer is very fast.', 'computer']],
+      rightAsk: (o, a) => 'Right-click “' + o + '”, then choose “' + a + '”.',
+      rightTip: IS_MAC ? 'On a Mac: right mouse button, or a two-finger click on the trackpad, or Ctrl + click.' : 'Right-click = the right-hand mouse button.',
+      leftClick: 'That was a left click. Use a right-click!', wrongItem: a => 'Not that one: choose “' + a + '”.',
+      menu: ['Open', 'Copy', 'Rename', 'Delete'],
+      objects: [['📁', 'My folder', 'Rename'], ['🖼️', 'My photo', 'Copy'], ['📄', 'Draft', 'Delete'], ['🎵', 'My song', 'Open']],
+      bravo: 'Well done! Activity complete!', back: 'Back to menu', portal: '‹ Portal', step: (i, n) => i + ' of ' + n
+    }
+  };
+  const ORDER = ['click', 'dbl', 'drag', 'select', 'right'];
+  const STEPS = [
+    { id: 'click',  fr: 'réussir Cliquer', en: 'finish Click' },
+    { id: 'dbl',    fr: 'réussir Double-cliquer', en: 'finish Double-click' },
+    { id: 'drag',   fr: 'réussir Glisser-déposer', en: 'finish Drag and drop' },
+    { id: 'select', fr: 'réussir Sélectionner', en: 'finish Select' },
+    { id: 'right',  fr: 'réussir Clic droit', en: 'finish Right-click' },
+    { id: 'all',    fr: 'les 5 activités, une 2ᵉ fois', en: 'all 5 activities a 2nd time' }
+  ];
+  const EM = { click: '🫧', dbl: '🎁', drag: '✋', select: '🖍️', right: '🖱️' };
+
+  const m = location.hash.match(/^#((ce|cm)([12])(?:-([1-4]))?|club)$/i);
+  const classId = m ? m[1].toLowerCase() : '';
+  const levelId = m && m[2] ? (m[2] + m[3]).toLowerCase() : '';
+  const intl = (typeof SECTION_INTERNATIONALE !== 'undefined' ? SECTION_INTERNATIONALE : ['ce1-1', 'ce2-1', 'cm1-1', 'cm2-1']).map(x => String(x).toLowerCase());
+  const store = { get(k){ try{ return localStorage.getItem('souris-' + k); }catch(e){ return null; } }, set(k, v){ try{ localStorage.setItem('souris-' + k, v); }catch(e){} } };
+  let lang = classId ? (intl.includes(classId) ? 'en' : 'fr') : (store.get('lang') || 'fr');
+  let accent = '#B08CFF';
+  if(typeof NIVEAUX !== 'undefined'){ const nv = NIVEAUX.find(x => x.id === levelId); if(nv) accent = nv.couleur; }
+  if(classId === 'club' && typeof CLUB !== 'undefined') accent = CLUB.couleur;
+  const rgba = (hex, a) => { const v = parseInt(hex.replace('#', ''), 16); return 'rgba(' + (v >> 16 & 255) + ',' + (v >> 8 & 255) + ',' + (v & 255) + ',' + a + ')'; };
+  document.documentElement.style.setProperty('--acc', accent);
+  document.documentElement.style.setProperty('--accg', rgba(accent, .35));
+  if(classId) document.getElementById('portal').href = '../index.html#' + classId;
+
+  const app = document.getElementById('app');
+  const t = () => TX[lang];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const VOICE = '.lead, .ask, .hint.tip-say';
+  let screen = 'menu', cleanup = null;
+  function show(name, html){
+    if(cleanup){ cleanup(); cleanup = null; }
+    screen = name; app.innerHTML = html;
+    if(L) L.voice(app, VOICE, lang);
+    document.getElementById('menuBtn').hidden = name === 'menu';
+    document.getElementById('portal').textContent = t().portal;
+    document.documentElement.lang = lang; document.title = t().title;
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; store.set('lang', lang); menu(); }));
+  document.getElementById('menuBtn').addEventListener('click', menu);
+  const doneSet = () => { try{ return JSON.parse(store.get('done') || '{}'); }catch(e){ return {}; } };
+  function finishActivity(id){
+    const d = doneSet(); d[id] = (d[id] || 0) + 1; store.set('done', JSON.stringify(d));
+    if(L){ L.award('souris', STEPS, id, lang); if(ORDER.every(k => (d[k] || 0) >= 2)) L.award('souris', STEPS, 'all', lang); }
+  }
+  function stage(id, ask, inner, hint, tipSay){
+    return '<div class="stage"><p class="ask">' + esc(ask) + '</p><p class="hint' + (tipSay ? ' tip-say' : '') + '" id="hint">' + esc(hint || '') + '</p>' + inner + '</div>';
+  }
+  function won(id){
+    finishActivity(id);
+    const arena = document.getElementById('arena');
+    arena.innerHTML = '<div class="won"><div><div class="big">🏆</div>' + t().bravo + '<div class="actions"><button type="button" class="btn primary" id="bk">' + t().back + '</button></div></div></div>';
+    document.getElementById('bk').addEventListener('click', menu); document.getElementById('bk').focus();
+  }
+  const setHint = s => { const h = document.getElementById('hint'); if(h) h.textContent = s; };
+
+  /* ---------- menu ---------- */
+  function menu(){
+    const d = doneSet();
+    show('menu', '<h1>' + t().title + '</h1><p class="lead">' + t().lead + '</p>' + (L ? L.badge('souris', STEPS, lang) : '') +
+      '<div class="cards">' + ORDER.map(id => '<button type="button" class="card" data-go="' + id + '"><span class="em">' + EM[id] + '</span><span class="t">' + t().a[id][0] + '</span><span class="d">' + t().a[id][1] + '</span>' +
+        (d[id] ? '<span class="rec">✓ ' + t().done + '</span>' : '') + '</button>').join('') + '</div>');
+    app.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => ({ click, dbl, drag, select, right })[b.dataset.go]()));
+  }
+
+  /* ---------- 1. click ---------- */
+  function click(){
+    let left = 10;
+    show('click', stage('click', t().clickAsk, '<div class="arena" id="arena"></div>', t().left(left)));
+    const arena = document.getElementById('arena');
+    const place = () => {
+      const size = Math.round(86 - (10 - left) * 3);
+      const w = arena.clientWidth, h = arena.clientHeight;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'bubble'; b.setAttribute('aria-label', '🫧');
+      b.style.width = b.style.height = size + 'px';
+      b.style.left = Math.round(Math.random() * Math.max(10, w - size - 20) + 10) + 'px';
+      b.style.top = Math.round(Math.random() * Math.max(10, h - size - 20) + 10) + 'px';
+      b.addEventListener('click', () => { b.remove(); left--; setHint(t().left(left)); if(left <= 0) won('click'); else place(); });
+      arena.appendChild(b);
+    };
+    place();
+  }
+
+  /* ---------- 2. double-click ---------- */
+  function dbl(){
+    let opened = 0;
+    show('dbl', stage('dbl', t().dblAsk, '<div class="arena" id="arena"><div class="chests">' + Array.from({ length: 6 }, (_, i) => '<button type="button" class="chest" data-i="' + i + '" aria-label="🎁">🎁</button>').join('') + '</div></div>', ''));
+    app.querySelectorAll('.chest').forEach(c => {
+      let timer = null;
+      c.addEventListener('click', () => {
+        if(c.classList.contains('open')) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => { c.classList.remove('wiggle'); void c.offsetWidth; c.classList.add('wiggle'); setHint(t().dblHint); }, 380);
+      });
+      c.addEventListener('dblclick', e => {
+        e.preventDefault(); clearTimeout(timer);
+        if(c.classList.contains('open')) return;
+        c.classList.add('open'); c.textContent = '⭐'; opened++; setHint('');
+        if(opened >= 6) setTimeout(() => won('dbl'), 500);
+      });
+    });
+  }
+
+  /* ---------- 3. drag and drop ---------- */
+  function drag(){
+    const animals = [['🐟', 0], ['🐦', 1], ['🐄', 2], ['🐙', 0], ['🦋', 1], ['🐑', 2]].sort(() => Math.random() - .5);
+    let placed = 0;
+    show('drag', stage('drag', t().dragAsk,
+      '<div class="arena" id="arena" style="height:auto;min-height:360px"><div class="tray" id="tray">' +
+        animals.map(([a, h], i) => '<div class="item" data-h="' + h + '" data-i="' + i + '">' + a + '</div>').join('') + '</div>' +
+      '<div class="homes">' + t().homes.map((n, i) => '<div class="home" data-home="' + i + '"><span class="hn">' + n + '</span><span class="in"></span></div>').join('') + '</div></div>', ''));
+    let cur = null, ghost = null, offX = 0, offY = 0;
+    const homeAt = (x, y) => { const el = document.elementFromPoint(x, y); return el ? el.closest('.home') : null; };
+    const move = e => {
+      if(!ghost) return;
+      ghost.style.left = (e.clientX - offX) + 'px'; ghost.style.top = (e.clientY - offY) + 'px';
+      app.querySelectorAll('.home').forEach(h => h.classList.remove('over'));
+      const h = homeAt(e.clientX, e.clientY); if(h) h.classList.add('over');
+    };
+    const up = e => {
+      if(!ghost) return;
+      const h = homeAt(e.clientX, e.clientY);
+      app.querySelectorAll('.home').forEach(x => x.classList.remove('over'));
+      ghost.remove(); ghost = null;
+      if(h && h.dataset.home === cur.dataset.h){
+        h.querySelector('.in').insertAdjacentText('beforeend', cur.textContent); cur.remove(); placed++; setHint('');
+        if(placed >= 6) setTimeout(() => won('drag'), 400);
+      } else { cur.style.visibility = ''; if(h) setHint(t().dragNo); }
+      cur = null;
+    };
+    app.querySelectorAll('.item').forEach(it => it.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      cur = it; const r = it.getBoundingClientRect(); offX = e.clientX - r.left; offY = e.clientY - r.top;
+      ghost = it.cloneNode(true); ghost.classList.add('dragging');
+      ghost.style.left = r.left + 'px'; ghost.style.top = r.top + 'px'; ghost.style.width = r.width + 'px'; ghost.style.height = r.height + 'px';
+      document.body.appendChild(ghost); it.style.visibility = 'hidden';
+    }));
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    cleanup = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); if(ghost) ghost.remove(); };
+  }
+
+  /* ---------- 4. select a word ---------- */
+  function select(){
+    const list = t().sentences.slice().sort(() => Math.random() - .5);
+    let i = 0;
+    const round = () => {
+      const [sent, word] = list[i];
+      show('select', stage('select', t().selAsk(word), '<div class="arena" id="arena" style="height:auto;min-height:240px;display:grid;place-items:center"><div class="sentence" id="sent">' + esc(sent) + '</div></div>', t().selHint, true) +
+        '<p class="count" style="text-align:center;margin-top:10px">' + t().step(i + 1, list.length) + '</p>');
+      const sentEl = document.getElementById('sent');
+      const check = () => {
+        const sel = window.getSelection(); if(!sel || !sel.rangeCount) return;
+        if(!sentEl.contains(sel.anchorNode)) return;
+        const got = sel.toString().trim().replace(/[.,!?]/g, '').toLowerCase();
+        if(got === word.toLowerCase()){
+          document.removeEventListener('selectionchange', onSel);
+          setTimeout(() => { sel.removeAllRanges(); i++; if(i >= list.length) won('select'); else round(); }, 700);
+        }
+      };
+      let tm = null; const onSel = () => { clearTimeout(tm); tm = setTimeout(check, 250); };
+      document.addEventListener('selectionchange', onSel);
+      cleanup = () => document.removeEventListener('selectionchange', onSel);
+    };
+    round();
+  }
+
+  /* ---------- 5. right-click ---------- */
+  function right(){
+    const list = t().objects.slice().sort(() => Math.random() - .5);
+    let i = 0;
+    const round = () => {
+      const [ic, name, action] = list[i];
+      show('right', stage('right', t().rightAsk(name, action), '<div class="arena" id="arena"><div class="objects"><button type="button" class="obj" id="obj"><span class="ic" aria-hidden="true">' + ic + '</span><span>' + esc(name) + '</span></button></div></div>', t().rightTip, true) +
+        '<p class="count" style="text-align:center;margin-top:10px">' + t().step(i + 1, list.length) + '</p>');
+      const arena = document.getElementById('arena'), obj = document.getElementById('obj');
+      const closeMenu = () => { const c = arena.querySelector('.ctx'); if(c) c.remove(); };
+      obj.addEventListener('click', e => { if(e.button === 0 && !e.ctrlKey){ closeMenu(); setHint(t().leftClick); } });
+      obj.addEventListener('contextmenu', e => {
+        e.preventDefault(); closeMenu();
+        const r = arena.getBoundingClientRect();
+        const menu = document.createElement('div'); menu.className = 'ctx'; menu.setAttribute('role', 'menu');
+        menu.innerHTML = t().menu.map(a => '<button type="button" role="menuitem">' + esc(a) + '</button>').join('');
+        menu.style.left = Math.min(e.clientX - r.left, r.width - 190) + 'px'; menu.style.top = Math.min(e.clientY - r.top, r.height - 190) + 'px';
+        arena.appendChild(menu); menu.querySelector('button').focus();
+        menu.querySelectorAll('button').forEach(b => b.addEventListener('click', ev => {
+          ev.stopPropagation();
+          if(b.textContent === action){ closeMenu(); i++; if(i >= list.length) won('right'); else round(); }
+          else setHint(t().wrongItem(action));
+        }));
+      });
+      arena.addEventListener('click', e => { if(!e.target.closest('.ctx') && !e.target.closest('#obj')) closeMenu(); });
+    };
+    round();
+  }
+
+  menu();
+})();
+</script>
+</body>
+</html>

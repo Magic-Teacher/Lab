@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Enregistrer mon travail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Space+Mono&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+  --bg:#0B0918; --card:#15122B; --card2:#1D1940; --ink:#F1ECFF; --soft:#C9C1EC;
+  --acc:#B08CFF; --good:#6FEA9E; --bad:#FF7A85;
+  --font:'Andika',Verdana,serif;
+  --magic:'Uncial Antiqua',Georgia,serif;
+  --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:19px;line-height:1.5;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:8px}
+.floor{position:fixed;left:50%;top:20vh;width:980px;height:980px;margin-left:-490px;border-radius:50%;border:1px solid rgba(176,140,255,.12);pointer-events:none}
+.wrap{position:relative;max-width:1020px;margin:0 auto;padding:24px 20px 60px}
+
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:20px}
+.pill{font:inherit;font-weight:700;font-size:.95rem;color:var(--ink);background:transparent;border:1.5px solid rgba(241,236,255,.35);border-radius:999px;padding:8px 18px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.pill:hover{border-color:var(--ink)}
+.bar .spacer{margin-right:auto}
+.seg{display:inline-flex;border:1.5px solid rgba(241,236,255,.35);border-radius:999px;overflow:hidden}
+.seg button{font:inherit;font-size:.9rem;font-weight:700;background:transparent;color:var(--soft);border:0;padding:8px 14px;min-height:42px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+h1{font-family:var(--magic);font-weight:400;font-size:clamp(34px,6vw,54px);line-height:1.1;margin:8px 0 6px;text-align:center;text-shadow:0 0 20px rgba(79,227,232,.4),0 0 40px rgba(176,140,255,.3)}
+.lead{text-align:center;color:var(--soft);margin:0 0 26px;font-size:1.1rem}
+h2{font-family:var(--magic);font-weight:400;font-size:30px;line-height:1.15;margin:0 0 12px;color:var(--acc)}
+
+/* results */
+.result{text-align:center}
+.grade{display:inline-block;font-family:var(--magic);font-size:72px;line-height:1;color:var(--acc);border:4px solid var(--acc);border-radius:50%;padding:22px 28px;margin:10px 0 14px;box-shadow:0 0 30px var(--accg)}
+.comment{font-family:var(--magic);font-size:2rem;margin:0 0 6px}
+.newrec{display:inline-block;background:var(--acc);color:var(--bg);font-weight:700;border-radius:999px;padding:4px 14px;margin:6px 0}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
+.btn{font:inherit;font-weight:700;font-size:1.05rem;border-radius:999px;padding:12px 24px;min-height:50px;cursor:pointer;border:2px solid var(--acc);background:transparent;color:var(--ink)}
+.btn.primary{background:var(--acc);color:var(--bg)}
+
+
+/* menu cards */
+.levels{display:flex;justify-content:center;margin:0 0 26px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{font:inherit;text-align:left;color:var(--ink);background:var(--card);border:2px solid rgba(241,236,255,.14);border-radius:20px;padding:22px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,box-shadow .2s,transform .2s}
+.card:hover,.card:focus-visible{border-color:var(--acc);box-shadow:0 0 24px var(--accg);transform:translateY(-2px)}
+.card .em{font-size:40px;line-height:1}
+.card .t{font-weight:700;font-size:1.3rem}
+.card .d{color:var(--soft);font-size:1rem}
+.card .rec{color:var(--acc);font-size:.95rem;font-weight:700}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:16px;height:16px;border-radius:4px;border:2px solid rgba(241,236,255,.25)}
+.dot.cur{border-color:var(--acc)}
+.dot.ok{background:var(--good);border-color:var(--good)}
+.dot.ko{background:var(--bad);border-color:var(--bad)}
+.dot.meh{background:#FFD43B;border-color:#FFD43B}
+.count{color:var(--soft);font-size:.95rem}
+.tip{background:var(--card2);border-radius:16px;padding:14px 18px;margin:0 0 18px;color:var(--soft)}
+
+
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media (max-width:900px){ .sim{grid-template-columns:1fr} }
+.screen{color-scheme:light;position:relative;aspect-ratio:16/10;min-height:440px;border-radius:14px;overflow:hidden;border:2px solid var(--acc);box-shadow:0 0 30px var(--accg);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;user-select:none;-webkit-user-select:none}
+.menubar{position:absolute;top:0;left:0;right:0;height:30px;display:flex;align-items:center;gap:6px;padding:0 10px;background:rgba(247,245,255,.92);color:#15122B;font-size:14px;z-index:25}
+.appname{font-weight:700;margin-right:6px}
+.mb{font:inherit;font-size:14px;background:transparent;border:0;border-radius:5px;padding:3px 8px;cursor:pointer;color:#15122B}
+.mb:hover:not(:disabled){background:#D9D5EE}
+.mb:disabled{opacity:.4;cursor:default}
+.clock{margin-left:auto}
+.desk{position:absolute;top:30px;left:0;right:0;bottom:0;background:linear-gradient(160deg,#2B2366 0%,#1A3D6B 60%,#0F4C5C 100%)}
+.icon{position:absolute;width:100px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:10px;color:#fff;cursor:default;outline:none}
+.icon svg{width:58px;height:58px}
+.icon .lbl{font-size:14px;text-align:center;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.8);word-break:break-word}
+.icon.sel{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.icon:focus-visible{box-shadow:inset 0 0 0 3px var(--acc)}
+.rename{width:96px;font:inherit;font-size:14px;text-align:center;border:2px solid var(--acc);border-radius:4px;padding:2px;color:#15122B;background:#fff;user-select:text;-webkit-user-select:text}
+.ctx{position:absolute;z-index:26;background:#F7F5FF;color:#15122B;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.45);padding:5px;min-width:220px;display:flex;flex-direction:column}
+.ctx button{font:inherit;font-size:15px;text-align:left;background:transparent;border:0;border-radius:5px;padding:7px 12px;cursor:pointer;color:#15122B;display:flex;gap:12px}
+.ctx button:hover:not(:disabled),.ctx button:focus-visible{background:#3B82F6;color:#fff}
+.ctx button:disabled{color:#A49CC9;cursor:default}
+.ctx kbd{margin-left:auto;font-family:inherit;opacity:.7}
+.filectx{left:62px;top:0}
+.win{position:absolute;left:50%;top:5%;transform:translateX(-50%);width:min(580px,88%);height:88%;background:#ECEAF5;border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;color:#15122B;z-index:10}
+.win.small{width:min(380px,72%);height:auto;top:16%;z-index:11}
+.tb{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 14px;background:#D9D5EE;font-weight:700;font-size:14px}
+.x{font:inherit;width:34px;height:28px;border:0;border-radius:6px;background:#E8414F;color:#fff;cursor:pointer;font-size:15px}
+.chooser{padding:18px;flex:1;display:flex;flex-direction:column;gap:12px}
+.ch{font-weight:700;margin:0}
+.tpls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tpl{font:inherit;font-size:14px;background:#fff;border:2px solid #C9C3E6;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;cursor:pointer;color:#15122B}
+.tpl.on{border-color:#3B82F6;box-shadow:0 0 0 3px rgba(59,130,246,.3)}
+.paper{width:70%;aspect-ratio:3/4;background:#fff;border:1px solid #D9D5EE;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.paper.poster{background:linear-gradient(160deg,#FF9A3C,#E8414F)}
+.paper.letter{background:repeating-linear-gradient(to bottom,#fff 0 10px,#C9C3E6 10px 11px)}
+.cbtns{margin-top:auto;display:flex;justify-content:flex-end;gap:8px}
+.wbtn{font:inherit;font-size:14px;padding:8px 18px;border-radius:8px;border:1px solid #9C93C9;background:#fff;color:#15122B;cursor:pointer}
+.wbtn.primary{background:#3B82F6;border-color:#3B82F6;color:#fff}
+.wbtn:disabled{opacity:.45;cursor:default}
+.toolbar{display:flex;gap:8px;padding:6px 10px;background:#F7F5FF;border-bottom:1px solid #D9D5EE;flex:none}
+.fake{padding:3px 9px;border:1px solid #D9D5EE;border-radius:6px;font-size:13px;color:#565D86}
+.paperwrap{flex:1;overflow:auto;padding:14px;background:#CFCBE3}
+.page{background:#fff;max-width:420px;margin:0 auto;min-height:100%;padding:22px 26px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.dtitle{width:100%;background:#fff;border:0;border-bottom:2px dashed #C9C3E6;font:inherit;font-size:26px;font-weight:700;padding:4px;outline:none;color:#15122B;user-select:text;-webkit-user-select:text}
+.dtitle:focus{border-bottom-color:#3B82F6}
+.dbody{width:100%;background:#fff;border:0;resize:none;min-height:120px;font:inherit;font-size:16px;margin-top:12px;outline:none;color:#15122B;user-select:text;-webkit-user-select:text}
+.sheet{position:absolute;left:50%;top:36px;transform:translateX(-50%);width:90%;background:#F7F5FF;border-radius:0 0 10px 10px;box-shadow:0 14px 30px rgba(0,0,0,.35);padding:14px 16px;display:grid;gap:10px;z-index:12}
+.sheet label{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.sheet input,.sheet select{flex:1;font:inherit;font-size:15px;font-weight:400;padding:6px 8px;border:2px solid #C9C3E6;border-radius:6px;color:#15122B;background:#fff;user-select:text;-webkit-user-select:text}
+.sheet input:focus,.sheet select:focus{outline:none;border-color:#3B82F6}
+.dmsg{color:#C3223A;font-weight:700;font-size:14px;margin:0}
+.fbody{padding:16px;min-height:130px;display:flex;gap:14px;flex-wrap:wrap;background:#fff}
+.file{width:96px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;text-align:center;word-break:break-word}
+.file svg{width:50px;height:50px}
+.emptyf{color:#6B6590;margin:0}
+.tipbubble{position:absolute;z-index:15;background:#FFD43B;color:#15122B;font-weight:700;font-size:14px;padding:6px 10px;border-radius:8px;max-width:230px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+.desk.pulse{animation:deskpulse 1.2s ease-in-out infinite}
+.x.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px #FFD43B}}
+@keyframes deskpulse{50%{box-shadow:inset 0 0 0 6px #FFD43B}}
+.done{position:absolute;inset:0;z-index:40;background:rgba(11,9,24,.9);display:grid;place-items:center;text-align:center;color:var(--ink);font-family:var(--font);font-size:1.3rem;font-weight:700;padding:20px}
+.done .big{font-size:64px}
+.done .tm{color:var(--soft);font-weight:400;font-size:1.05rem}
+.mission{background:var(--card);border-radius:20px;padding:18px;border:2px solid var(--acc)}
+.mission h2{font-family:var(--magic);font-weight:400;font-size:26px;color:var(--acc);margin:0 0 12px}
+.msteps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.msteps li{display:flex;gap:10px;align-items:flex-start;line-height:1.4}
+.tick{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-weight:700;border:2px solid transparent}
+.msteps li.ok .tick{background:var(--good);color:#15122B}
+.msteps li.ok .st{color:var(--soft)}
+.msteps li.cur .tick{border-color:var(--acc)}
+.msteps li.cur .st{font-weight:700}
+.msg{color:#FFD43B;font-weight:700;margin:12px 0 0}
+.hintbox{background:var(--card2);border-radius:12px;padding:10px 12px;margin:12px 0 0}
+.mission .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn.small{font-size:.95rem;padding:8px 16px;min-height:44px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="floor" aria-hidden="true"></div>
+<div class="wrap" style="max-width:1200px">
+  <nav class="bar">
+    <a class="pill" id="portal" href="../index.html">‹ Portail</a>
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Langue / Language">
+      <button type="button" data-lang="fr">Français</button>
+      <button type="button" data-lang="en">English</button>
+    </div>
+
+  </nav>
+  <main id="app"></main>
+</div>
+<script src="../liens.js"></script>
+<script src="outils.js"></script>
+<script>(function(){
+  const L = window.LabOutils;
+  const IS_MAC = L ? L.IS_MAC : /mac/i.test(navigator.platform || '');
+  const MOD = IS_MAC ? '⌘' : 'Ctrl';
+  const TX = {
+    fr: {
+      title: 'Enregistrer mon travail', lead: 'Range ton travail comme un vrai informaticien\u00a0: un dossier, un document, et le tout bien enregistré.',
+      mission: 'Ta mission', help: 'Aide', restart: 'Recommencer', portal: '‹ Portail',
+      steps: [
+        'Crée un nouveau dossier sur le bureau.',
+        'Donne-lui ton prénom.',
+        'Ouvre Pages.',
+        'Crée une page vierge («\u00a0Blank document\u00a0»).',
+        'Écris un titre en haut de ta page.',
+        'Enregistre ta page dans ton dossier.',
+        'Vérifie\u00a0: ferme Pages et ouvre ton dossier.'
+      ],
+      hints: [
+        'Fais un clic droit sur le bureau (l’espace vide), puis choisis «\u00a0New Folder\u00a0».' + (IS_MAC ? ' Sur un Mac\u00a0: clic avec deux doigts, ou Ctrl + clic.' : '') + ' Autre façon\u00a0: ouvre le menu «\u00a0File\u00a0» tout en haut, puis «\u00a0New Folder\u00a0».',
+        'Le nom du dossier est sélectionné\u00a0: tape ton prénom, puis appuie sur la touche Entrée (Enter). Pour le changer plus tard\u00a0: clic droit sur le dossier, puis «\u00a0Rename\u00a0».',
+        'Double-clique sur l’icône Pages (clique deux fois très vite).',
+        'Clique sur «\u00a0Blank document\u00a0», puis sur le bouton «\u00a0Create\u00a0».',
+        'Clique sur le mot «\u00a0Title\u00a0» en haut de la page blanche et écris ton titre.',
+        'Ouvre le menu «\u00a0File\u00a0» en haut, puis «\u00a0Save…\u00a0» (ou ' + MOD + ' + S). Écris le nom de ta page dans «\u00a0Save as\u00a0», choisis ton dossier dans «\u00a0Where\u00a0», puis clique sur «\u00a0Save\u00a0».',
+        'Ferme Pages avec la croix ✕. Puis double-clique sur ton dossier pour voir ce qu’il y a dedans.'
+      ],
+      defaultFolder: IS_MAC ? 'dossier sans titre' : 'Nouveau dossier', untitled: 'Sans titre',
+      newFolder: 'Nouveau dossier', wallpaper: 'Changer le fond d’écran…', sortBy: 'Trier par', open: 'Ouvrir', rename: 'Renommer', trash: 'Placer dans la corbeille',
+      typeName: 'Écris ton prénom, puis appuie sur Entrée (Enter).',
+      chooser: 'Choisis un modèle', blank: 'Document vierge', poster: 'Affiche', letter: 'Lettre', cancel: 'Annuler', create: 'Créer', onlyBlank: 'Pour cette mission, choisis «\u00a0Blank document\u00a0».',
+      titlePh: 'Titre', bodyPh: 'Écris ici…',
+      file: 'Fichier', fNew: 'Nouveau', fOpen: 'Ouvrir…', fSave: 'Enregistrer…', fClose: 'Fermer',
+      saveAs: 'Enregistrer sous\u00a0:', where: 'Emplacement\u00a0:', desktop: 'Bureau', documents: 'Documents', save: 'Enregistrer',
+      needName: 'Écris un nom pour ta page dans «\u00a0Save as\u00a0» (par exemple son titre).',
+      wrongPlace: p => 'Ta page est enregistrée dans «\u00a0' + p + '\u00a0», pas dans ton dossier. Enregistre-la encore et choisis ton dossier dans «\u00a0Where\u00a0».',
+      saveFirst: 'Enregistre d’abord ta page dans ton dossier\u00a0!',
+      empty: 'Ce dossier est vide.',
+      bravo: f => 'Bravo\u00a0! Ton travail est bien rangé dans ton dossier «\u00a0' + f + '\u00a0».', time: s => 'Temps\u00a0: ' + s,
+      clock: d => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    },
+    en: {
+      title: 'Saving my work', lead: 'Organize your work like a real computer scientist: a folder, a document, and everything saved properly.',
+      mission: 'Your mission', help: 'Help', restart: 'Start again', portal: '‹ Portal',
+      steps: [
+        'Create a new folder on the desktop.',
+        'Name it with your first name.',
+        'Open Pages.',
+        'Create a blank page.',
+        'Write a title at the top of your page.',
+        'Save your page in your folder.',
+        'Check: close Pages and open your folder.'
+      ],
+      hints: [
+        'Right-click the desktop (the empty space), then choose “New Folder”.' + (IS_MAC ? ' On a Mac: two-finger click, or Ctrl + click.' : '') + ' Another way: open the “File” menu at the very top, then “New Folder”.',
+        'The folder’s name is selected: type your first name, then press Enter. To change it later: right-click the folder, then “Rename”.',
+        'Double-click the Pages icon (click twice, very fast).',
+        'Click “Blank document”, then the “Create” button.',
+        'Click the word “Title” at the top of the white page and write your title.',
+        'Open the “File” menu at the top, then “Save” (or ' + MOD + ' + S). Give your page a name, choose your folder in “Where”, then click “Save”.',
+        'Close Pages with the ✕. Then double-click your folder to see what is inside.'
+      ],
+      defaultFolder: IS_MAC ? 'untitled folder' : 'New folder', untitled: 'Untitled',
+      newFolder: 'New Folder', closeWin: 'Close Window', wallpaper: 'Change wallpaper…', sortBy: 'Sort by', open: 'Open', rename: 'Rename', trash: 'Move to Trash',
+      typeName: 'Type your first name, then press Enter.',
+      chooser: 'Choose a template', blank: 'Blank document', poster: 'Poster', letter: 'Letter', cancel: 'Cancel', create: 'Create', onlyBlank: 'For this mission, choose “Blank document”.',
+      titlePh: 'Title', bodyPh: 'Write here…',
+      file: 'File', fNew: 'New', fOpen: 'Open…', fSave: 'Save…', fClose: 'Close',
+      saveAs: 'Save as:', where: 'Where:', desktop: 'Desktop', documents: 'Documents', save: 'Save',
+      needName: 'Give your page a name (for example its title).',
+      wrongPlace: p => 'Your page is saved in “' + p + '”, not in your folder. Save it again and choose your folder.',
+      saveFirst: 'Save your page in your folder first!',
+      empty: 'This folder is empty.',
+      bravo: f => 'Well done! Your work is safely in your folder “' + f + '”.', time: s => 'Time: ' + s,
+      clock: d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    }
+  };
+  const STEPS_BELT = [
+    { id: 'd1', fr: 'réussir la mission', en: 'complete the mission' },
+    { id: 'd2', fr: 'réussir sans le bouton Aide', en: 'complete it without Help' },
+    { id: 'd3', fr: 'enregistrer avec ' + MOD + ' + S', en: 'save with ' + MOD + ' + S' },
+    { id: 'd4', fr: 'réussir en moins de 3 minutes', en: 'complete it in under 3 minutes' },
+    { id: 'd5', fr: 'réussir 3 fois', en: 'complete it 3 times' },
+    { id: 'd6', fr: 'réussir en moins de 90 secondes', en: 'complete it in under 90 seconds' }
+  ];
+
+  const m = location.hash.match(/^#((ce|cm)([12])(?:-([1-4]))?|club)$/i);
+  const classId = m ? m[1].toLowerCase() : '';
+  const levelId = m && m[2] ? (m[2] + m[3]).toLowerCase() : '';
+  const intl = (typeof SECTION_INTERNATIONALE !== 'undefined' ? SECTION_INTERNATIONALE : ['ce1-1', 'ce2-1', 'cm1-1', 'cm2-1']).map(x => String(x).toLowerCase());
+  const store = { get(k){ try{ return localStorage.getItem('dossier-' + k); }catch(e){ return null; } }, set(k, v){ try{ localStorage.setItem('dossier-' + k, v); }catch(e){} } };
+  let lang = classId ? (intl.includes(classId) ? 'en' : 'fr') : (store.get('lang') || 'fr');
+  let accent = '#B08CFF';
+  if(typeof NIVEAUX !== 'undefined'){ const nv = NIVEAUX.find(x => x.id === levelId); if(nv) accent = nv.couleur; }
+  if(classId === 'club' && typeof CLUB !== 'undefined') accent = CLUB.couleur;
+  const rgba = (hex, a) => { const v = parseInt(hex.replace('#', ''), 16); return 'rgba(' + (v >> 16 & 255) + ',' + (v >> 8 & 255) + ',' + (v & 255) + ',' + a + ')'; };
+  document.documentElement.style.setProperty('--acc', accent);
+  document.documentElement.style.setProperty('--accg', rgba(accent, .35));
+  if(classId) document.getElementById('portal').href = '../index.html#' + classId;
+
+  const app = document.getElementById('app');
+  const t = () => TX[lang];
+  const u = () => TX.en;   // names on the simulated computer: always in English
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------- icons (drawn here, no outside images) ---------- */
+  const ICON = {
+    pages: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="6" width="40" height="52" rx="6" fill="#F7F5FF" stroke="#9C93C9" stroke-width="2"/><path d="M20 20h24M20 28h24M20 36h16" stroke="#3B82F6" stroke-width="3" stroke-linecap="round"/><path d="M40 52 L54 30 L59 33 L45 55 L39 57 Z" fill="#FF9A3C" stroke="#9A5B2F" stroke-width="1.5"/></svg>',
+    folder: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 16a4 4 0 0 1 4-4h14l6 6h24a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#5AA9F5"/><path d="M6 24h52v26a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#7CC0FF"/></svg>',
+    doc: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 6h24l12 12v40H16z" fill="#F7F5FF" stroke="#9C93C9" stroke-width="2"/><path d="M40 6v12h12" fill="#E2DFF4" stroke="#9C93C9" stroke-width="2"/><path d="M22 28h24M22 36h24M22 44h16" stroke="#3B82F6" stroke-width="3" stroke-linecap="round"/></svg>'
+  };
+
+  /* ---------- state ---------- */
+  let S;
+  function reset(){
+    S = { folder: null, renaming: false, sel: null, appOpen: false, appState: 'chooser', tpl: null, title: '', body: '', docName: '',
+          saved: null, desktopDocs: [], openFolder: false, menu: null, fileMenu: false, dialog: false, dialogMsg: '', msg: '',
+          ever: { pages: false, blank: false, verified: false }, helped: false, shortcut: false, start: Date.now(), done: false, pulse: false };
+  }
+  const folderName = () => S.folder ? S.folder.name : '';
+  function progress(){
+    const named = !!S.folder && !S.renaming && S.folder.name.trim() !== '' && S.folder.name !== u().defaultFolder;
+    const inFolder = !!S.folder && S.folder.files.length > 0;
+    return [!!S.folder, named, S.ever.pages, S.ever.blank, S.title.trim().length >= 2, inFolder, S.ever.verified];
+  }
+
+  /* ---------- page layout ---------- */
+  function render(){
+    const steps = progress();
+    const cur = steps.indexOf(false);
+    app.innerHTML =
+      '<h1>' + t().title + '</h1><p class="lead">' + t().lead + '</p>' + (L ? L.badge('dossier', STEPS_BELT, lang) : '') +
+      '<div class="sim">' +
+        '<div class="screen" id="screen">' + screenHTML() + '</div>' +
+        '<aside class="mission"><h2>' + t().mission + '</h2><ol class="msteps">' +
+          t().steps.map((s, i) => '<li class="' + (steps[i] ? 'ok' : i === cur ? 'cur' : '') + '"><span class="tick" aria-hidden="true">' + (steps[i] ? '✓' : i + 1) + '</span><span class="st">' + esc(s) + '</span></li>').join('') +
+        '</ol>' +
+        (S.msg ? '<p class="msg">' + esc(S.msg) + '</p>' : '') +
+        (S.showHint && cur >= 0 ? '<p class="hintbox">💡 ' + esc(t().hints[cur]) + '</p>' : '') +
+        '<div class="btns"><button type="button" class="btn small" id="helpBtn">💡 ' + t().help + '</button><button type="button" class="btn small" id="resetBtn">' + t().restart + '</button></div>' +
+        '</aside></div>';
+    if(L) L.voice(app, '.lead, .msteps .st, .hintbox, .msg', lang);
+    document.documentElement.lang = lang; document.title = t().title;
+    document.getElementById('portal').textContent = t().portal;
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    wire();
+    if(S.renaming){ const inp = document.getElementById('renameInp'); if(inp){ inp.focus(); inp.select(); } }
+    if(!steps.includes(false) && !S.done) complete();
+  }
+  function screenHTML(){
+    const steps = progress(); const cur = steps.indexOf(false);
+    const pulse = k => S.showHint && ((cur === 0 && (k === 'desk' || k === 'filemenu')) || (cur === 2 && k === 'pages') || (cur === 6 && k === (S.appOpen ? 'close' : 'folder')) || (cur === 5 && k === 'filemenu')) ? ' pulse' : '';
+    const fileOn = !S.appOpen || S.appState === 'doc';
+    let h = '<div class="menubar"><span class="appname">' + (S.appOpen ? 'Pages' : (IS_MAC ? 'Finder' : '')) + '</span>' +
+      '<button type="button" class="mb' + pulse('filemenu') + '" id="fileBtn"' + (fileOn ? '' : ' disabled') + '>' + u().file + '</button>' +
+      '<span class="clock">' + u().clock(new Date()) + '</span></div>';
+    h += '<div class="desk' + pulse('desk') + '" id="desk" aria-label="' + u().desktop + '">';
+    h += iconHTML('pages', 'Pages', 18, 18, ICON.pages, pulse('pages'));
+    if(S.folder){
+      h += '<div class="icon' + (S.sel === 'folder' ? ' sel' : '') + pulse('folder') + '" data-ic="folder" tabindex="0" style="left:' + S.folder.x + 'px;top:' + S.folder.y + 'px">' + ICON.folder +
+        (S.renaming ? '<input id="renameInp" class="rename" value="' + esc(S.folder.name) + '" aria-label="' + u().rename + '" spellcheck="false" autocomplete="off">' : '<span class="lbl">' + esc(S.folder.name) + '</span>') + '</div>';
+    }
+    S.desktopDocs.forEach((d, i) => { h += iconHTML('ddoc' + i, d, 18, 118 + i * 96, ICON.doc, ''); });
+    if(S.menu){ h += '<div class="ctx" style="left:' + S.menu.x + 'px;top:' + S.menu.y + 'px" role="menu">' + S.menu.items.map(it => '<button type="button" role="menuitem" data-act="' + it[0] + '"' + (it[2] ? ' disabled' : '') + '>' + esc(it[1]) + '</button>').join('') + '</div>'; }
+    if(S.fileMenu){
+      const shift = IS_MAC ? '⇧⌘N' : 'Ctrl+Shift+N';
+      h += S.appOpen
+        ? '<div class="ctx filectx" role="menu"><button type="button" disabled>' + u().fNew + '</button><button type="button" disabled>' + u().fOpen + '</button>' +
+          '<button type="button" data-act="save">' + u().fSave + '<kbd>' + MOD + ' S</kbd></button><button type="button" data-act="closeapp">' + u().fClose + '</button></div>'
+        : '<div class="ctx filectx" role="menu"><button type="button" data-act="newfolder"' + (S.folder ? ' disabled' : '') + '>' + u().newFolder + '<kbd>' + shift + '</kbd></button>' +
+          '<button type="button" data-act="openfolder"' + (S.sel === 'folder' ? '' : ' disabled') + '>' + u().open + '</button>' +
+          '<button type="button" data-act="rename"' + (S.sel === 'folder' ? '' : ' disabled') + '>' + u().rename + '</button>' +
+          '<button type="button" disabled>' + u().closeWin + '</button></div>';
+    }
+    if(S.appOpen) h += appHTML(pulse('close'));
+    if(S.openFolder && S.folder){
+      h += '<div class="win small" id="fwin"><div class="tb"><span>' + esc(S.folder.name) + '</span><button type="button" class="x" data-act="closefolder" aria-label="✕">✕</button></div><div class="fbody">' +
+        (S.folder.files.length ? S.folder.files.map(f => '<div class="file">' + ICON.doc + '<span>' + esc(f) + '</span></div>').join('') : '<p class="emptyf">' + u().empty + '</p>') + '</div></div>';
+    }
+    if(S.renaming) h += '<div class="tipbubble" style="left:' + Math.max(8, S.folder.x - 40) + 'px;top:' + (S.folder.y + 112) + 'px">' + t().typeName + '</div>';
+    h += '</div>';
+    return h;
+  }
+  function iconHTML(id, label, x, y, svg, extra){
+    return '<div class="icon' + (S.sel === id ? ' sel' : '') + (extra || '') + '" data-ic="' + id + '" tabindex="0" style="left:' + x + 'px;top:' + y + 'px">' + svg + '<span class="lbl">' + esc(label) + '</span></div>';
+  }
+  function appHTML(closePulse){
+    const name = S.saved ? S.saved.name : u().untitled;
+    let body;
+    if(S.appState === 'chooser'){
+      body = '<div class="chooser"><p class="ch">' + u().chooser + '</p><div class="tpls">' +
+        [['blank', u().blank], ['poster', u().poster], ['letter', u().letter]].map(([k, n]) =>
+          '<button type="button" class="tpl' + (S.tpl === k ? ' on' : '') + '" data-tpl="' + k + '"><span class="paper ' + k + '"></span>' + esc(n) + '</button>').join('') +
+        '</div><div class="cbtns"><button type="button" class="wbtn" data-act="cancelapp">' + u().cancel + '</button><button type="button" class="wbtn primary" data-act="create"' + (S.tpl === 'blank' ? '' : ' disabled') + '>' + u().create + '</button></div></div>';
+    } else {
+      body = '<div class="toolbar"><span class="fake">Andika ▾</span><span class="fake"><b>B</b></span><span class="fake"><i>I</i></span><span class="fake"><u>U</u></span></div>' +
+        '<div class="paperwrap"><div class="page"><input id="docTitle" class="dtitle" placeholder="' + u().titlePh + '" value="' + esc(S.title) + '" spellcheck="false" autocomplete="off">' +
+        '<textarea id="docBody" class="dbody" placeholder="' + u().bodyPh + '" spellcheck="false">' + esc(S.body) + '</textarea></div></div>';
+      if(S.dialog){
+        const opts = [['desktop', u().desktop], ['documents', u().documents]].concat(S.folder ? [['folder', S.folder.name]] : []);
+        body += '<div class="sheet" role="dialog" aria-label="' + u().save + '"><label>' + u().saveAs + ' <input id="saveName" value="' + esc(S.docName || u().untitled) + '" spellcheck="false" autocomplete="off"></label>' +
+          '<label>' + u().where + ' <select id="saveWhere">' + opts.map(([k, n]) => '<option value="' + k + '"' + (k === (S.where || 'desktop') ? ' selected' : '') + '>' + (k === 'folder' ? '📁 ' : '') + esc(n) + '</option>').join('') + '</select></label>' +
+          (S.dialogMsg ? '<p class="dmsg">' + esc(S.dialogMsg) + '</p>' : '') +
+          '<div class="cbtns"><button type="button" class="wbtn" data-act="cancelsave">' + u().cancel + '</button><button type="button" class="wbtn primary" data-act="dosave">' + u().save + '</button></div></div>';
+      }
+    }
+    return '<div class="win" id="appwin"><div class="tb"><span>Pages — ' + esc(name) + '</span><button type="button" class="x' + closePulse + '" data-act="closeapp" aria-label="✕">✕</button></div>' + body + '</div>';
+  }
+
+  /* ---------- interactions ---------- */
+  function wire(){
+    const screen = document.getElementById('screen'), desk = document.getElementById('desk');
+    document.getElementById('helpBtn').addEventListener('click', () => { S.helped = true; S.showHint = true; render(); });
+    document.getElementById('resetBtn').addEventListener('click', () => { reset(); render(); });
+    const fileBtn = document.getElementById('fileBtn');
+    fileBtn.addEventListener('click', e => { e.stopPropagation(); S.fileMenu = !S.fileMenu; S.menu = null; S.lastCtx = null; render(); });
+
+    desk.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      if(S.renaming) return;
+      const r = desk.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      const ic = e.target.closest('.icon');
+      let items;
+      if(ic && ic.dataset.ic === 'folder'){ S.sel = 'folder'; items = [['openfolder', u().open], ['rename', u().rename], ['trash', u().trash, true]]; }
+      else if(ic && ic.dataset.ic === 'pages'){ S.sel = 'pages'; items = [['openpages', u().open]]; }
+      else if(e.target.closest('.win, .ctx, .tipbubble')) return;
+      else { S.sel = null; items = [['newfolder', u().newFolder], ['wall', u().wallpaper, true], ['sort', u().sortBy, true]]; }
+      S.menu = { x: Math.min(x, r.width - 230), y: Math.min(y, r.height - 140), cx: x, cy: y, items }; S.fileMenu = false;
+      render();
+    });
+    desk.addEventListener('click', e => {
+      const act = e.target.closest('[data-act]');
+      if(act && !act.disabled){ e.stopPropagation(); doAct(act.dataset.act); return; }
+      const tpl = e.target.closest('[data-tpl]');
+      if(tpl){
+        S.tpl = tpl.dataset.tpl;
+        if(S.tpl !== 'blank'){ S.msg = t().onlyBlank; render(); return; }
+        S.msg = ''; app.querySelectorAll('.tpl').forEach(x => x.classList.toggle('on', x === tpl));
+        const cb = app.querySelector('[data-act="create"]'); if(cb) cb.disabled = false;
+        const mg = app.querySelector('.msg'); if(mg) mg.remove();
+        return;
+      }
+      if(e.target.closest('.win, .sheet, .rename')) return;
+      const ic = e.target.closest('.icon');
+      S.sel = ic ? ic.dataset.ic : null;
+      if(S.menu || S.fileMenu){ S.menu = null; S.fileMenu = false; render(); }
+      else app.querySelectorAll('.icon').forEach(x => x.classList.toggle('sel', x.dataset.ic === S.sel)); // no redraw, so a double-click still works
+    });
+    desk.addEventListener('dblclick', e => {
+      const tpl = e.target.closest('[data-tpl]');
+      if(tpl){ if(tpl.dataset.tpl === 'blank'){ S.tpl = 'blank'; doAct('create'); } return; }
+      const ic = e.target.closest('.icon'); if(!ic || S.renaming) return;
+      if(ic.dataset.ic === 'pages') doAct('openpages');
+      if(ic.dataset.ic === 'folder') doAct('openfolder');
+    });
+    desk.addEventListener('keydown', e => {
+      const ic = e.target.closest && e.target.closest('.icon');
+      if(ic && !S.renaming){
+        if(e.key === 'Enter' && ic.dataset.ic === 'folder' && IS_MAC){ e.preventDefault(); doAct('rename'); }
+        else if(e.key === 'F2' && ic.dataset.ic === 'folder'){ e.preventDefault(); doAct('rename'); }
+        else if(e.key === 'Enter'){ e.preventDefault(); doAct(ic.dataset.ic === 'pages' ? 'openpages' : 'openfolder'); }
+      }
+    });
+    const inp = document.getElementById('renameInp');
+    if(inp){
+      inp.addEventListener('keydown', e => { e.stopPropagation(); if(e.key === 'Enter'){ e.preventDefault(); commitRename(inp.value); } if(e.key === 'Escape'){ e.preventDefault(); commitRename(S.folder.name); } });
+      inp.addEventListener('blur', () => setTimeout(() => { if(S.renaming && document.body.contains(inp)) commitRename(inp.value); }, 0));
+    }
+    const dt = document.getElementById('docTitle');
+    if(dt){
+      dt.addEventListener('input', () => { const was = S.title.trim().length >= 2; S.title = dt.value; if(!S.docName || S.docName === u().untitled) S.docName = ''; if((S.title.trim().length >= 2) !== was) refreshSteps(); });
+      if(!S.title && !S.dialog && progress()[3] && !progress()[4]) dt.focus();
+    }
+    const db = document.getElementById('docBody'); if(db) db.addEventListener('input', () => { S.body = db.value; });
+    const sn = document.getElementById('saveName'); if(sn){ sn.focus(); sn.select(); sn.addEventListener('input', () => { S.docName = sn.value; }); sn.addEventListener('keydown', e => { e.stopPropagation(); if(e.key === 'Enter'){ e.preventDefault(); doAct('dosave'); } if((IS_MAC ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === 's') e.preventDefault(); }); }
+    const sw = document.getElementById('saveWhere'); if(sw) sw.addEventListener('change', () => { S.where = sw.value; });
+  }
+  // updates only the checklist (keeps the cursor where the student is typing)
+  function refreshSteps(){
+    const steps = progress(), cur = steps.indexOf(false);
+    app.querySelectorAll('.msteps li').forEach((li, i) => { li.className = steps[i] ? 'ok' : i === cur ? 'cur' : ''; li.querySelector('.tick').textContent = steps[i] ? '✓' : i + 1; });
+    if(!steps.includes(false) && !S.done) complete();
+  }
+  function commitRename(v){
+    v = (v || '').trim();
+    if(!v || v === u().defaultFolder){ S.msg = t().typeName; S.renaming = true; S.folder.name = v || u().defaultFolder; render(); return; }
+    S.folder.name = v.slice(0, 24); S.renaming = false; S.msg = ''; render();
+  }
+  function doAct(a){
+    S.menu = null; S.fileMenu = false;
+    if(a === 'newfolder'){
+      if(S.folder){ S.msg = ''; render(); return; }
+      const desk = document.getElementById('desk');
+      const x = Math.max(120, Math.min((S.lastCtx || {}).cx || 160, desk.clientWidth - 110)), y = Math.max(16, Math.min((S.lastCtx || {}).cy || 40, desk.clientHeight - 130));
+      S.folder = { name: u().defaultFolder, files: [], x, y }; S.renaming = true; S.sel = 'folder'; S.msg = '';
+    }
+    if(a === 'rename' && S.folder){ S.renaming = true; }
+    if(a === 'openpages'){ S.appOpen = true; S.ever.pages = true; S.openFolder = false; if(S.appState !== 'doc') S.appState = 'chooser'; }
+    if(a === 'cancelapp'){ S.appOpen = false; S.tpl = null; }
+    if(a === 'create' && S.tpl === 'blank'){ S.appState = 'doc'; S.ever.blank = true; S.msg = ''; }
+    if(a === 'save'){ S.dialog = true; S.dialogMsg = ''; if(!S.docName) S.docName = S.title.trim() || u().untitled; S.where = S.where || 'desktop'; }
+    if(a === 'cancelsave'){ S.dialog = false; }
+    if(a === 'dosave'){
+      const name = (S.docName || '').trim(), where = (document.getElementById('saveWhere') || {}).value || S.where || 'desktop';
+      S.where = where;
+      if(!name || name === u().untitled){ S.dialogMsg = t().needName; render(); return; }
+      S.dialog = false;
+      if(S.saved){ // remove the earlier copy before saving again
+        if(S.saved.where === 'desktop') S.desktopDocs = S.desktopDocs.filter(d => d !== S.saved.name);
+        if(S.saved.where === 'folder' && S.folder) S.folder.files = S.folder.files.filter(d => d !== S.saved.name);
+      }
+      S.saved = { name, where };
+      if(where === 'folder' && S.folder){ S.folder.files.push(name); S.msg = ''; }
+      else { if(where === 'desktop') S.desktopDocs.push(name); S.msg = t().wrongPlace(where === 'desktop' ? u().desktop : u().documents); }
+    }
+    if(a === 'closeapp'){
+      if(!(S.saved && S.saved.where === 'folder')){ S.msg = t().saveFirst; render(); return; }
+      S.appOpen = false; S.msg = '';
+    }
+    if(a === 'openfolder' && S.folder && !S.renaming){ S.openFolder = true; if(!S.appOpen && S.folder.files.length) S.ever.verified = true; }
+    if(a === 'closefolder'){ S.openFolder = false; }
+    render();
+  }
+  // remember where the right-click happened, to put the new folder there
+  document.addEventListener('contextmenu', e => { const d = document.getElementById('desk'); if(d && d.contains(e.target)){ const r = d.getBoundingClientRect(); S.lastCtx = { cx: e.clientX - r.left, cy: e.clientY - r.top }; } }, true);
+  document.addEventListener('keydown', e => {
+    if(!S || !S.appOpen || S.appState !== 'doc') return;
+    const mod = IS_MAC ? e.metaKey : e.ctrlKey;
+    if(mod && e.key.toLowerCase() === 's'){ e.preventDefault(); S.shortcut = true; doAct('save'); }
+  });
+  document.addEventListener('click', e => { if(S && (S.menu || S.fileMenu) && !e.target.closest('#screen')){ S.menu = null; S.fileMenu = false; render(); } });
+
+  function complete(){
+    S.done = true;
+    const secs = Math.round((Date.now() - S.start) / 1000);
+    const count = Number(store.get('count') || 0) + 1; store.set('count', count);
+    if(L){
+      const aw = id => L.award('dossier', STEPS_BELT, id, lang);
+      aw('d1'); if(!S.helped) aw('d2'); if(S.shortcut) aw('d3'); if(secs < 180) aw('d4'); if(count >= 3) aw('d5'); if(secs < 90) aw('d6');
+    }
+    const mm = Math.floor(secs / 60), ss = String(secs % 60).padStart(2, '0');
+    const scr = document.getElementById('screen');
+    const ov = document.createElement('div'); ov.className = 'done';
+    ov.innerHTML = '<div><div class="big">🏆</div><p>' + esc(t().bravo(folderName())) + '</p><p class="tm">' + t().time(mm + ':' + ss) + '</p>' +
+      '<button type="button" class="btn primary" id="again">' + t().restart + '</button></div>';
+    scr.appendChild(ov);
+    document.getElementById('again').addEventListener('click', () => { reset(); render(); });
+    if(L) L.voice(ov, 'p', lang);
+  }
+
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; store.set('lang', lang); reset(); render(); }));
+  reset(); render();
+  setInterval(() => { const c = document.querySelector('.clock'); if(c) c.textContent = u().clock(new Date()); }, 30000);
+})();
+</script>
+</body>
+</html>
