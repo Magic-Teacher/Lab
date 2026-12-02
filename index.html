@@ -146,6 +146,11 @@ h2{margin:34px 0 14px;font-family:var(--magic);font-weight:400;font-size:30px;li
 .ico img{width:30px;height:30px;object-fit:contain;border-radius:6px}
 /* home footer link */
 .homelinks{text-align:center;margin:40px 0 0}
+.resumewrap{text-align:center;margin:-14px 0 34px}
+.resume{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;border:2px solid var(--c);background:var(--card);color:var(--ink);font-weight:700;font-size:1.1rem;text-decoration:none;box-shadow:0 0 18px var(--g)}
+.resume b{color:var(--c);font-size:1.2rem}
+.resume:hover,.resume:focus-visible{background:var(--c);color:var(--bg)}
+.resume:hover b,.resume:focus-visible b{color:var(--bg)}
 .homelinks a{color:var(--soft);font-weight:700;text-decoration:none;border-bottom:1.5px dashed rgba(201,193,236,.5);padding-bottom:2px}
 .homelinks a:hover{color:var(--ink)}
 /* rules page */
@@ -184,13 +189,13 @@ h2{margin:34px 0 14px;font-family:var(--magic);font-weight:400;font-size:30px;li
 <script>
 (function(){
   const UI = {
-    fr: { back: '‹ Retour', changeClass: '‹ Changer de classe', games: 'Salle des jeux', choosePortal: 'Choisis ton portail', chooseClass: 'Choisis ta classe',
+    fr: { resume: 'Ta classe\u00a0:', back: '‹ Retour', changeClass: '‹ Changer de classe', games: 'Salle des jeux', choosePortal: 'Choisis ton portail', chooseClass: 'Choisis ta classe',
           sites: 'Mes sites', ex: 'Nos exercices', noSites: 'Bientôt, des liens ici\u00a0!', noEx: 'Bientôt, des exercices ici\u00a0!',
           gamesSub: 'Traverse un portail pour jouer', withCode: 'avec un code', clubRing: 'computer · club ·',
           levels: 'Niveaux', classes: 'Classes', others: 'Autres sites', langLabel: 'Langue',
           mission: 'Mission du jour', open: 'Ouvrir', done: 'J’ai fini\u00a0!', donePanel: 'Bravo\u00a0! Choisis une activité bonus',
           rules: 'Les règles du Lab', listen: 'Écouter' },
-    en: { back: '‹ Back', changeClass: '‹ Change class', games: 'Game room', choosePortal: 'Choose your portal', chooseClass: 'Choose your class',
+    en: { resume: 'Your class:', back: '‹ Back', changeClass: '‹ Change class', games: 'Game room', choosePortal: 'Choose your portal', chooseClass: 'Choose your class',
           sites: 'My sites', ex: 'Our exercises', noSites: 'Links coming soon!', noEx: 'Exercises coming soon!',
           gamesSub: 'Step through a portal to play', withCode: 'with a code', clubRing: 'computer · club ·',
           levels: 'Levels', classes: 'Classes', others: 'Other sites', langLabel: 'Language',
@@ -423,11 +428,18 @@ h2{margin:34px 0 14px;font-family:var(--magic);font-weight:400;font-size:30px;li
 
   /* ---- pages ---- */
   function setPage(l, name){ document.documentElement.lang = l; document.title = name ? name + ' – ' + title(l) : title(l); }
+  function resumeButton(l){
+    const saved = store.get('classe'), c = saved && byClass[saved];
+    if(!c) return '';
+    return '<p class="resumewrap"><a class="resume" href="#' + c.id + '" style="--c:' + c.niv.couleur + ';--g:' + glow(c.niv.couleur, .45) + '">' +
+      UI[l].resume + ' <b>' + esc(c.nom) + '</b> <span aria-hidden="true">→</span></a></p>';
+  }
   function home(){
     const l = lang; setPage(l);
     app.innerHTML =
       '<div class="topright">' + switcher() + '</div>' +
       '<header class="hero"><h1>' + esc(title(l)) + '</h1><p>' + UI[l].choosePortal + '</p></header>' +
+      resumeButton(l) +
       '<nav class="portals" aria-label="' + UI[l].levels + '">' +
         NIVEAUX.map((nv, i) => portal({ href: '#' + nv.id, color: nv.couleur, nameHtml: esc(nv.nom), name: nv.nom, small: nv.us, label: nv.nom + ', ' + nv.us, seed: i * 2, rev: i % 2 === 1 })).join('') +
       '</nav>' +
@@ -448,7 +460,7 @@ h2{margin:34px 0 14px;font-family:var(--magic);font-weight:400;font-size:30px;li
   function classPage(c){
     const color = c.niv.couleur, pl = classLang(c);
     setLang(pl);
-    store.set('classe', c.id);         // next time, the portal opens straight on this class
+    store.set('classe', c.id);         // shown on the home page as a shortcut back to this class
     setPage(pl, c.nom);
     const fin = finSection(c, color, pl);
     app.innerHTML = bar('#', UI[pl].changeClass, pl, false, true) +
@@ -607,8 +619,6 @@ h2{margin:34px 0 14px;font-family:var(--magic);font-weight:400;font-size:30px;li
   }
   window.addEventListener('hashchange', () => route());
   // first visit of the session: open the student's class directly
-  const saved = store.get('classe');
-  if(!location.hash && saved && byClass[saved]){ history.replaceState(null, '', '#' + saved); }
   route();
   loadMissions();
 })();

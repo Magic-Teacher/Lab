@@ -18,8 +18,9 @@ PAGE ADDRESSES (useful for desktop shortcuts; the teacher corner lists them all 
                           (the teacher corner has a "Projeter la mission" link for every class)
 
 HOW STUDENTS GET AROUND
-  The first time, a student chooses level then class. The portal remembers it in their session,
-  so next time it opens straight on their class page. "Changer de classe" goes back to the home page.
+  The main address always opens the home page. After a student has opened their class once,
+  the home page shows a "Ta classe : CE2-3 →" button that takes them straight back to it
+  (remembered in their own session only).
 
 EDITING LIENS.JS
   Open it in a plain-text editor (Notepad on Windows, TextEdit in plain-text mode on Mac, or VS Code).
