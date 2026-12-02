@@ -154,9 +154,9 @@ const JEUX = [
 // ===== Mission du jour =====
 // The address of your Google Sheet "published to the web" as CSV (see README).
 // Leave "" to hide the mission banner.
-const MISSIONS_CSV = "";
+const MISSIONS_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vThcxDX52QuZnyy5fMwyQ48zpL-ov3oZjl3QFetf42hbfJkV73lCo9sBwPQFtc4UbKkrmLcU6D74Ypc/pub?output=csv";
 // The normal address of the same Google Sheet, shown in the teacher corner (#prof) so you can open it quickly.
-const FEUILLE_MISSIONS = "";
+const FEUILLE_MISSIONS = "https://docs.google.com/spreadsheets/d/1msWUWa4_BHq9bg0fA9aRpV3Mj7zjj8YqwMEr2Tii90o/edit?gid=870791916#gid=870791916";
 
 // ===== J'ai fini ! =====
 // Bonus activities shown when a student clicks "J'ai fini !". Same format as LIENS (no section, no groupe).
